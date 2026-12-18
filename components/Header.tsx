@@ -16,7 +16,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-[9px] z-50 mx-auto mt-[9px] h-[59px] w-[calc(100%_-_68px)] max-w-[1604px] rounded-[15px] border border-border bg-white">
+    <header className="site-header sticky top-[9px] z-50 mx-auto mt-[9px] h-[59px] rounded-[15px] border border-border bg-white">
       <div className="flex h-full items-center px-[36px]">
         <Link href="/" className="flex h-full items-center" aria-label="VAM home">
           {/* eslint-disable-next-line @next/next/no-img-element */}

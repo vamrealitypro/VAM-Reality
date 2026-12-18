@@ -39,6 +39,11 @@ button, input, textarea, select {
   margin-inline: auto;
 }
 
+.site-header {
+  width: min(calc(100% - 68px), 1604px);
+  max-width: 1604px;
+}
+
 .glass {
   border: 1px solid rgba(255,255,255,.72);
   background: rgba(255,255,255,.42);
@@ -47,8 +52,8 @@ button, input, textarea, select {
 }
 
 .work-container {
-  width: calc(100% - 56px);
-  max-width: 1619px;
+  width: min(calc(100% - 68px), 1604px);
+  max-width: 1604px;
   margin-inline: auto;
 }
 
@@ -96,17 +101,15 @@ button, input, textarea, select {
 }
 
 .services-container {
-  width: 1619px;
-  max-width: calc(100vw - 53px);
-  margin-left: max(26.5px, calc((100vw - 1619px) / 2));
-  margin-right: auto;
+  width: min(calc(100% - 68px), 1604px);
+  max-width: 1604px;
+  margin-inline: auto;
 }
 
 .services-header {
-  width: 1619px;
-  max-width: calc(100vw - 53px);
-  margin-left: max(26.5px, calc((100vw - 1619px) / 2));
-  margin-right: auto;
+  width: min(calc(100% - 68px), 1604px);
+  max-width: 1604px;
+  margin-inline: auto;
 }
 .contact-header {
   width: calc(100% - 24px);
@@ -115,17 +118,15 @@ button, input, textarea, select {
 }
 
 .about-header {
-  width: 1619px;
-  max-width: calc(100vw - 53px);
-  margin-left: max(28px, calc((100vw - 1619px) / 2));
-  margin-right: auto;
+  width: min(calc(100% - 68px), 1604px);
+  max-width: 1604px;
+  margin-inline: auto;
 }
 
 .contact-header {
-  width: 1602px;
-  max-width: calc(100vw - 70px);
-  margin-left: max(35px, calc((100vw - 1602px) / 2));
-  margin-right: auto;
+  width: min(calc(100% - 68px), 1604px);
+  max-width: 1604px;
+  margin-inline: auto;
 }
 
 .contact-main {
@@ -133,10 +134,9 @@ button, input, textarea, select {
 }
 
 .contact-container {
-  width: 1602px;
-  max-width: calc(100vw - 70px);
-  margin-left: max(35px, calc((100vw - 1602px) / 2));
-  margin-right: auto;
+  width: min(calc(100% - 68px), 1604px);
+  max-width: 1604px;
+  margin-inline: auto;
 }
 
 .contact-hero {
@@ -464,10 +464,9 @@ button, input, textarea, select {
 }
 
 .about-container {
-  width: 1619px;
-  max-width: calc(100vw - 53px);
-  margin-left: max(28px, calc((100vw - 1619px) / 2));
-  margin-right: auto;
+  width: min(calc(100% - 68px), 1604px);
+  max-width: 1604px;
+  margin-inline: auto;
 }
 
 .about-hero {
@@ -838,6 +837,9 @@ button, input, textarea, select {
 }
 
 @media (max-width: 700px) {
+  .site-header {
+    width: calc(100% - 24px);
+  }
   .container {
     width: calc(100% - 24px) !important;
   }
@@ -1031,6 +1033,12 @@ button, input, textarea, select {
 }
 
 @media (min-width: 701px) and (max-width: 1100px) {
+  .site-header {
+    width: calc(100% - 40px);
+  }
+  .work-container {
+    width: calc(100% - 40px);
+  }
   .work-copy,
   .work-copy h1,
   .work-copy p {
