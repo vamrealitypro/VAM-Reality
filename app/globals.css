@@ -205,7 +205,7 @@ button, input, textarea, select {
 }
 
 .contact-form-card {
-  height: 550px;
+  min-height: 550px;
   padding: 40px;
 }
 
