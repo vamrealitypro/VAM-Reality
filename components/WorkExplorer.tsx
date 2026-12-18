@@ -47,7 +47,7 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
               type="button"
               aria-pressed={filter === item.category}
               onClick={() => setFilter(item.category)}
-              className={`flex h-[42px] shrink-0 items-center gap-[8px] whitespace-nowrap rounded-full border px-[16px] text-[13px] font-medium transition ${
+              className={`flex h-[44px] shrink-0 items-center gap-[8px] whitespace-nowrap rounded-full border px-[16px] text-[13px] font-medium transition ${
                 filter === item.category
                   ? "border-blue bg-blue text-white"
                   : "border-border bg-white text-navy hover:border-blue hover:text-blue"

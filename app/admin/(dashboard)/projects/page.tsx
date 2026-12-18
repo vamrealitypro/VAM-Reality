@@ -7,24 +7,48 @@ export default async function ProjectsAdminPage() {
   const { data } = await supabase.from("projects").select("*").order("created_at", { ascending: false });
   const projects = data ?? [];
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue">Content</p><h1 className="mt-2 text-3xl font-semibold">Projects</h1></div>
-        <Link href="/admin/projects/new" className="rounded-[12px] bg-blue px-5 py-3 text-sm font-semibold text-white">Add Project</Link>
+    <div className="admin-projects-page">
+      <div className="admin-projects-heading">
+        <div>
+          <p>Content</p>
+          <h1>Projects</h1>
+        </div>
+        <Link href="/admin/projects/new" className="admin-projects-add">+ Add Project</Link>
       </div>
-      <div className="mt-8 grid gap-4">
-        {projects.map((project) => (
-          <article key={project.id} className="flex flex-col items-start gap-4 rounded-[14px] border border-border bg-white p-5 sm:flex-row sm:items-center">
-            <div className="h-16 w-24 rounded-lg bg-cover bg-center" style={{ backgroundImage: `url(${project.cover_url})` }} />
-            <div className="min-w-0 flex-1"><h2 className="font-semibold">{project.title}</h2><p className="mt-1 text-xs text-secondary">{project.category} · {project.year} · {project.status}</p></div>
-            <div className="flex w-full gap-2 sm:w-auto">
-              <Link href={`/admin/projects/${project.id}`} className="rounded-lg border border-border px-4 py-2 text-sm">Edit</Link>
-              <DeleteProjectButton id={project.id} />
-            </div>
-          </article>
-        ))}
-        {projects.length === 0 && <p className="rounded-[14px] border border-border bg-white p-8 text-sm text-secondary">No projects yet. Add your first project.</p>}
-      </div>
+
+      {projects.length === 0 ? (
+        <section className="admin-projects-empty" aria-labelledby="projects-empty-title">
+          <div className="admin-projects-empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <circle cx="8.5" cy="9" r="1.5" />
+              <path d="m21 16-5-5L5 20" />
+            </svg>
+          </div>
+          <h2 id="projects-empty-title">No projects yet</h2>
+          <p>Add your first project to showcase VAM&apos;s work on the website.</p>
+          <Link href="/admin/projects/new" className="admin-projects-empty-button">+ Add Your First Project</Link>
+        </section>
+      ) : (
+        <section className="admin-projects-panel" aria-label="Projects">
+          <div className="admin-projects-table-wrap">
+            <table className="admin-projects-table">
+              <thead><tr><th>Project</th><th>Category</th><th>Year</th><th>Status</th><th aria-label="Actions" /></tr></thead>
+              <tbody>
+                {projects.map((project) => (
+                  <tr key={project.id}>
+                    <td><div className="admin-projects-project"><div className="admin-projects-thumb" style={project.cover_url ? { backgroundImage: `url(${project.cover_url})` } : undefined} /><strong>{project.title}</strong></div></td>
+                    <td>{project.category || "—"}</td>
+                    <td>{project.year || "—"}</td>
+                    <td><span className={`admin-projects-status ${project.status === "published" ? "published" : "draft"}`}>{project.status === "published" ? "Published" : "Draft"}</span></td>
+                    <td><div className="admin-projects-actions"><Link href={`/admin/projects/${project.id}`} className="admin-projects-edit">Edit</Link><DeleteProjectButton id={project.id} /></div></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

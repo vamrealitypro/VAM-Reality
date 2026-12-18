@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { ImageCropperModal } from "@/components/ImageCropperModal";
 
 type MediaItem = {
   id: string;
@@ -15,6 +16,7 @@ export function MediaLibrary() {
   const [items, setItems] = useState<MediaItem[]>([]);
   const [search, setSearch] = useState("");
   const [message, setMessage] = useState("");
+  const [cropFile, setCropFile] = useState<File | null>(null);
   const supabase = createClient();
 
   async function load() {
@@ -56,10 +58,14 @@ export function MediaLibrary() {
   const visible = items.filter((item) => item.path.toLowerCase().includes(search.toLowerCase()));
 
   return (
+    <>
+    {cropFile && (
+      <ImageCropperModal file={cropFile} aspect={4 / 3} onCancel={() => setCropFile(null)} onApply={(file) => { setCropFile(null); void upload(file); }} />
+    )}
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue">Assets</p><h1 className="mt-2 text-3xl font-semibold">Media Library</h1></div>
-        <label className="cursor-pointer rounded-[12px] bg-blue px-5 py-3 text-sm font-semibold text-white">Upload image<input type="file" accept="image/*" className="hidden" onChange={(event) => upload(event.target.files?.[0])} /></label>
+        <label className="cursor-pointer rounded-[12px] bg-blue px-5 py-3 text-sm font-semibold text-white">Upload image<input type="file" accept="image/*" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) setCropFile(file); }} /></label>
       </div>
       {message && <p className="mt-5 text-sm text-secondary">{message}</p>}
       <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search media..." className="mt-8 w-full rounded-lg border border-border bg-white px-4 py-3" />
@@ -75,5 +81,6 @@ export function MediaLibrary() {
       </div>
       {visible.length === 0 && <p className="mt-8 rounded-[14px] border border-border bg-white p-8 text-sm text-secondary">No media found.</p>}
     </div>
+    </>
   );
 }

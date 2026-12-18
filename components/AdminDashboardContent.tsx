@@ -60,7 +60,7 @@ function ViewsChart() {
           ))}
         </div>
       </div>
-      <svg className="admin-line-chart" viewBox={`0 0 ${chart.width} ${chart.height}`} role="img" aria-label={`Demo project views chart for ${range}`}>
+      <svg className="admin-line-chart" viewBox={`0 0 ${chart.width} ${chart.height}`} preserveAspectRatio="none" role="img" aria-label={`Demo project views chart for ${range}`}>
         {[0, 2000, 4000, 6000, 8000, 10000, 12000, 14000, 16000].map((tick) => {
           const y = 8 + (1 - tick / 18000) * (chart.height - 28);
           return (
@@ -113,8 +113,8 @@ export function AdminDashboardContent({ projects, inquiryCount, isDemoProjects, 
             <i className="admin-bell-dot" aria-hidden="true" />
           </span>
           <span className="admin-heading-profile"><span className="admin-avatar">AD</span><span>Admin <b aria-hidden="true">⌄</b></span></span>
-          <Link href="/admin/projects/new" className="admin-add-project">+ Add Project</Link>
         </div>
+        <Link href="/admin/projects/new" className="admin-add-project">+ Add Project</Link>
       </div>
 
       <div className="admin-metrics">

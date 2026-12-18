@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { createClient } from "@/lib/supabase/server";
+import { getSiteSettings } from "@/lib/site-settings";
 
 const services = [
   {
@@ -46,27 +48,47 @@ function ServiceIcon({ name }: { name: (typeof services)[number]["icon"] }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" className="h-7 w-7 fill-none stroke-current" strokeWidth="1.7"><rect x="3" y="5" width="14" height="10" rx="2"/><path d="m17 9 4-2v6l-4-2M7 19l3-4M13 19l-3-4"/></svg>;
 }
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const settings = await getSiteSettings();
+  type ServiceCard = { title: string; description: string[]; image: string; alt: string; icon: "bulb" | "layers" | "controls" | "projector" };
+  let siteServices: ServiceCard[] = services.map((service) => ({
+    title: service.title,
+    description: [...service.description],
+    image: service.image,
+    alt: service.alt,
+    icon: service.icon
+  })) as ServiceCard[];
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    const supabase = await createClient();
+    const { data } = await supabase.from("services").select("title,description,capabilities,image_url").order("created_at");
+    if (data?.length) {
+      siteServices = data.map((service: { title: string; description: string | null; image_url: string | null }, index) => ({
+        title: service.title,
+        description: (service.description || "").split(/\n|(?<=\.)\s+/).filter(Boolean).slice(0, 4),
+        image: service.image_url || services[index % services.length].image,
+        alt: service.title,
+        icon: (["bulb","layers","controls","projector"] as const)[index % 4]
+      })) as ServiceCard[];
+    }
+  }
   return (
     <>
-      <Header />
+      <Header navigationLabels={settings.navigation_labels as Record<string, string>} />
       <main className="pt-[20px]">
         <section className="services-container services-hero grid min-h-[263px] md:grid-cols-[31.5%_68.5%]">
           <div className="services-copy flex flex-col px-[40px] py-[24px]">
-            <p className="hero-eyebrow mb-[12px] font-semibold uppercase tracking-[0.18em] text-secondary">Services</p>
+            <p className="hero-eyebrow mb-[12px] font-semibold uppercase tracking-[0.18em] text-secondary">{settings.services_eyebrow}</p>
             <h1 className="hero-title font-normal leading-[1.02] tracking-[-0.055em]">
-              <span className="block whitespace-nowrap">Multimedia Design and Execution</span>
-              <span className="block whitespace-nowrap">for Immersive Experiences</span>
+              <span className="block">{settings.services_title}</span>
             </h1>
             <p className="hero-description mt-[12px] w-full max-w-full leading-[1.45] text-secondary md:w-[760px] md:max-w-none">
-              A multimedia design and execution studio creating immersive digital<br />
-              experiences, concerts, projection mapping and technical production.
+              {settings.services_description}
             </p>
             <span className="mt-auto block h-[5px] w-[72px] rounded-full bg-blue" />
           </div>
           <div
             className="services-intro-media relative min-h-[263px] overflow-hidden rounded-b-[16px] bg-cover bg-center md:rounded-r-[16px] md:rounded-bl-none"
-            style={{ backgroundImage: "url(/assets/work-intro-url.png)" }}
+            style={{ backgroundImage: `url(${settings.services_image_url || "/assets/work-intro-url.png"})` }}
             role="img"
             aria-label="Blue-lit immersive event stage with LED screens"
           />
@@ -75,14 +97,14 @@ export default function ServicesPage() {
         <section className="services-container services-section">
           <div className="services-section-heading">
             <div>
-              <h2>What We Do</h2>
+              <h2>{settings.services_section_title}</h2>
               <span aria-hidden="true" />
             </div>
-            <p>End-to-end creative, content and production services that bring ideas to life at scale.</p>
+            <p>{settings.services_section_description}</p>
           </div>
 
           <div className="services-grid">
-            {services.map((service) => (
+            {siteServices.map((service) => (
               <article key={service.title} className="service-card">
                 <div
                   className="service-card-image"

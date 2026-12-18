@@ -60,7 +60,7 @@ export async function saveProject(formData: FormData) {
   if (error) redirect(`/admin/projects/${id || "new"}?error=save`);
   revalidatePath("/admin");
   revalidatePath("/work");
-  redirect("/admin/projects");
+  redirect(`/admin/projects?saved=${status}`);
 }
 
 export async function deleteProject(formData: FormData) {
@@ -102,19 +102,73 @@ export async function saveService(formData: FormData) {
   if (error) redirect("/admin/services?error=save");
   revalidatePath("/admin/services");
   revalidatePath("/services");
-  redirect("/admin/services");
+  redirect("/admin/services?saved=success");
+}
+
+export async function deleteService(formData: FormData) {
+  const supabase = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  if (!id) redirect("/admin/services?error=delete");
+  const { error } = await supabase.from("services").delete().eq("id", id);
+  if (error) redirect("/admin/services?error=delete");
+  revalidatePath("/admin/services");
+  revalidatePath("/services");
+  redirect("/admin/services?saved=deleted");
 }
 
 export async function saveSettings(formData: FormData) {
   const supabase = await requireUser();
+  const parseJson = (value: FormDataEntryValue | null, field: string) => {
+    const raw = String(value ?? "");
+    if (!raw.trim()) redirect(`/admin/settings?error=json&field=${encodeURIComponent(field)}`);
+    try {
+      return JSON.parse(raw);
+    } catch {
+      redirect(`/admin/settings?error=json&field=${encodeURIComponent(field)}`);
+    }
+  };
   const payload = {
     id: "website",
     logo_text: String(formData.get("logo_text") ?? "VAM"),
     company_name: String(formData.get("company_name") ?? "VAM"),
     contact_email: String(formData.get("contact_email") ?? ""),
     contact_phone: String(formData.get("contact_phone") ?? ""),
+    booking_email: String(formData.get("booking_email") ?? ""),
+    address_line1: String(formData.get("address_line1") ?? ""),
+    address_line2: String(formData.get("address_line2") ?? ""),
+    country: String(formData.get("country") ?? ""),
+    hours_days: String(formData.get("hours_days") ?? ""),
+    hours_time: String(formData.get("hours_time") ?? ""),
+    footer_text: String(formData.get("footer_text") ?? ""),
+    hero_eyebrow: String(formData.get("hero_eyebrow") ?? ""),
     hero_headline: String(formData.get("hero_headline") ?? ""),
+    hero_description: String(formData.get("hero_description") ?? ""),
     hero_image_url: String(formData.get("hero_image_url") ?? ""),
+    hero_cta_text: String(formData.get("hero_cta_text") ?? ""),
+    hero_cta_url: String(formData.get("hero_cta_url") ?? ""),
+    work_eyebrow: String(formData.get("work_eyebrow") ?? ""),
+    work_title: String(formData.get("work_title") ?? ""),
+    work_description: String(formData.get("work_description") ?? ""),
+    work_image_url: String(formData.get("work_image_url") ?? ""),
+    services_eyebrow: String(formData.get("services_eyebrow") ?? ""),
+    services_title: String(formData.get("services_title") ?? ""),
+    services_description: String(formData.get("services_description") ?? ""),
+    services_image_url: String(formData.get("services_image_url") ?? ""),
+    services_section_title: String(formData.get("services_section_title") ?? ""),
+    services_section_description: String(formData.get("services_section_description") ?? ""),
+    about_eyebrow: String(formData.get("about_eyebrow") ?? ""),
+    about_title: String(formData.get("about_title") ?? ""),
+    about_description: String(formData.get("about_description") ?? ""),
+    about_image_url: String(formData.get("about_image_url") ?? ""),
+    about_story_title: String(formData.get("about_story_title") ?? ""),
+    about_story_body: String(formData.get("about_story_body") ?? ""),
+    about_stats: parseJson(formData.get("about_stats"), "about_stats"),
+    about_features: parseJson(formData.get("about_features"), "about_features"),
+    contact_eyebrow: String(formData.get("contact_eyebrow") ?? ""),
+    contact_title: String(formData.get("contact_title") ?? ""),
+    contact_description: String(formData.get("contact_description") ?? ""),
+    contact_image_url: String(formData.get("contact_image_url") ?? ""),
+    navigation_labels: parseJson(formData.get("navigation_labels"), "navigation_labels"),
     social_links: {
       instagram: String(formData.get("instagram") ?? ""),
       linkedin: String(formData.get("linkedin") ?? "")
@@ -125,5 +179,9 @@ export async function saveSettings(formData: FormData) {
   const { error } = await supabase.from("website_settings").upsert(payload);
   if (error) redirect("/admin/settings?error=save");
   revalidatePath("/");
+  revalidatePath("/work");
+  revalidatePath("/services");
+  revalidatePath("/about");
+  revalidatePath("/contact");
   redirect("/admin/settings?saved=1");
 }

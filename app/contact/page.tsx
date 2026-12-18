@@ -1,7 +1,7 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ContactForm } from "@/components/ContactForm";
-import { contactConfig } from "@/lib/contact";
+import { getSiteSettings } from "@/lib/site-settings";
 
 function ContactIcon({ name }: { name: "email" | "phone" | "booking" }) {
   if (name === "email") {
@@ -13,25 +13,25 @@ function ContactIcon({ name }: { name: "email" | "phone" | "booking" }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8 14h3M8 17h6"/></svg>;
 }
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const settings = await getSiteSettings();
   return (
     <>
-      <Header />
+      <Header navigationLabels={settings.navigation_labels as Record<string, string>} />
       <main className="contact-main">
         <section className="contact-container contact-hero">
           <div className="contact-hero-copy">
-            <p className="hero-eyebrow">GET IN TOUCH</p>
-            <h1 className="hero-title">Let&apos;s create an immersive<br />experience together.</h1>
+            <p className="hero-eyebrow">{settings.contact_eyebrow}</p>
+            <h1 className="hero-title">{settings.contact_title}</h1>
             <p className="hero-description">
-              VAM is a multimedia design and execution studio creating immersive<br />
-              digital experiences, concerts, projection mapping and technical production.
+              {settings.contact_description}
             </p>
           </div>
           <div
             className="contact-hero-media"
             role="img"
             aria-label="Immersive live-event stage with blue LED visuals and audience"
-            style={{ backgroundImage: "url(/assets/hero.jpg)" }}
+            style={{ backgroundImage: `url(${settings.contact_image_url || "/assets/hero.jpg"})` }}
           />
         </section>
 
@@ -47,17 +47,17 @@ export default function ContactPage() {
               <h2 id="contact-details-title">Get in Touch</h2>
               <p>Have a question, a collaboration idea, or a project in mind?<br />Reach out — we&apos;d love to hear from you.</p>
               <div className="contact-details-list">
-                <a href={`mailto:${contactConfig.email}`} className="contact-detail-row">
+                <a href={`mailto:${settings.contact_email}`} className="contact-detail-row">
                   <span className="contact-detail-icon"><ContactIcon name="email" /></span>
-                  <span><small>Email</small><strong>{contactConfig.email}</strong></span>
+                  <span><small>Email</small><strong>{settings.contact_email}</strong></span>
                 </a>
-                <a href={`tel:${contactConfig.phone.replace(/[^\d+]/g, "")}`} className="contact-detail-row">
+                <a href={`tel:${String(settings.contact_phone).replace(/[^\d+]/g, "")}`} className="contact-detail-row">
                   <span className="contact-detail-icon"><ContactIcon name="phone" /></span>
-                  <span><small>Phone</small><strong>{contactConfig.phone}</strong></span>
+                  <span><small>Phone</small><strong>{settings.contact_phone}</strong></span>
                 </a>
-                <a href={`mailto:${contactConfig.bookingEmail}`} className="contact-detail-row">
+                <a href={`mailto:${settings.booking_email}`} className="contact-detail-row">
                   <span className="contact-detail-icon"><ContactIcon name="booking" /></span>
-                  <span><small>Booking &amp; Projects</small><strong>{contactConfig.bookingEmail}</strong></span>
+                  <span><small>Booking &amp; Projects</small><strong>{settings.booking_email}</strong></span>
                 </a>
               </div>
             </section>
@@ -66,12 +66,12 @@ export default function ContactPage() {
               <div>
                 <span className="contact-hours-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
                 <h2 id="contact-hours-title">Studio</h2>
-                <p>{contactConfig.studio.addressLine1}<br />{contactConfig.studio.addressLine2}<br />{contactConfig.studio.country}</p>
+                <p>{settings.address_line1}<br />{settings.address_line2}<br />{settings.country}</p>
               </div>
               <div>
                 <span className="contact-hours-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></span>
                 <h2>Business Hours</h2>
-                <p>{contactConfig.hours.days}<br />{contactConfig.hours.time}</p>
+                <p>{settings.hours_days}<br />{settings.hours_time}</p>
               </div>
             </section>
           </aside>
