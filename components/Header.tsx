@@ -16,18 +16,18 @@ export function Header() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="site-header sticky top-[9px] z-50 mx-auto mt-[9px] h-[59px] rounded-[15px] border border-border bg-white">
+    <header className="site-header sticky top-[9px] z-50 mx-auto mt-[9px] h-[59px] rounded-[15px] border border-border bg-white shadow-[0_8px_24px_rgba(11,19,32,0.12)]">
       <div className="flex h-full items-center px-[36px]">
         <Link href="/" className="flex h-full items-center" aria-label="VAM home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/assets/vam-full-logo.png"
             alt="VAM"
-            className="h-[46px] w-auto"
+            className="h-[41.4px] w-auto"
           />
         </Link>
         <button
-          className="glass ml-auto grid h-10 w-10 place-items-center rounded-full md:hidden"
+          className="ml-auto grid h-10 w-10 place-items-center rounded-full border border-border bg-white md:hidden"
           type="button"
           aria-label="Toggle navigation"
           aria-expanded={open}

@@ -16,16 +16,16 @@ export default function HomePage() {
     <>
       <Header />
       <main className="pt-[20px]">
-        <section className="container grid min-h-[369px] grid-cols-1 md:grid-cols-[510px_1fr] md:gap-[29px]">
+        <section className="container home-hero grid min-h-[369px] grid-cols-1 md:grid-cols-[510px_1fr] md:gap-[29px]">
           <div className="flex flex-col items-start px-[29px] pt-[32px]">
-            <p className="mb-[20px] flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.18em] text-navy">
+            <p className="hero-eyebrow mb-[20px] flex items-center gap-2 font-semibold uppercase tracking-[0.18em] text-navy">
               <span className="h-[2px] w-6 bg-blue" />
               Multimedia Design &amp; Execution Studio
             </p>
-            <h1 className="text-[42px] font-normal leading-[0.95] tracking-[-0.06em] md:text-[58px]">
+            <h1 className="hero-title font-normal tracking-[-0.06em]">
               Crafting Digital<br />Memories
             </h1>
-            <p className="mt-[26px] max-w-[500px] text-[18px] leading-[1.45] tracking-[-0.03em] text-secondary">
+            <p className="hero-description mt-[26px] max-w-[500px] leading-[1.45] tracking-[-0.03em] text-secondary">
               We create immersive digital experiences, concerts,<br />
               projection mapping and technical production<br />
               that move people and amplify brands.

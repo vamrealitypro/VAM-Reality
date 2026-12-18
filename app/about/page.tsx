@@ -50,12 +50,12 @@ export default function AboutPage() {
       <main className="pt-[20px]">
         <section className="about-container about-hero grid min-h-[252px] md:grid-cols-[31.5%_68.5%]">
           <div className="about-copy flex flex-col px-[40px] py-[24px]">
-            <p className="mb-[12px] text-[13px] font-semibold uppercase tracking-[0.18em] text-secondary">ABOUT VAM</p>
-            <h1 className="text-[26px] font-normal leading-[1.02] tracking-[-0.055em] md:text-[46px]">
+            <p className="hero-eyebrow mb-[12px] font-semibold uppercase tracking-[0.18em] text-secondary">ABOUT VAM</p>
+            <h1 className="hero-title font-normal leading-[1.02] tracking-[-0.055em]">
               <span className="block whitespace-nowrap">A Multimedia Design and</span>
               <span className="block whitespace-nowrap">Execution Studio</span>
             </h1>
-            <p className="mt-[12px] w-full max-w-full text-[17px] leading-[1.45] text-secondary md:w-[760px] md:max-w-none">
+            <p className="hero-description mt-[12px] w-full max-w-full leading-[1.45] text-secondary md:w-[760px] md:max-w-none">
               Creating immersive digital experiences, concerts, projection mapping<br />
               and technical production for world-class brands and live events.
             </p>

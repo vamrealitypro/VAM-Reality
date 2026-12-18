@@ -20,9 +20,9 @@ export default function ContactPage() {
       <main className="contact-main">
         <section className="contact-container contact-hero">
           <div className="contact-hero-copy">
-            <p>GET IN TOUCH</p>
-            <h1>Let&apos;s create an immersive<br />experience together.</h1>
-            <p>
+            <p className="hero-eyebrow">GET IN TOUCH</p>
+            <h1 className="hero-title">Let&apos;s create an immersive<br />experience together.</h1>
+            <p className="hero-description">
               VAM is a multimedia design and execution studio creating immersive<br />
               digital experiences, concerts, projection mapping and technical production.
             </p>

@@ -11,12 +11,12 @@ export default async function WorkPage() {
       <main className="pt-[20px]">
         <section className="work-container work-hero grid min-h-[252px] md:grid-cols-[31.5%_68.5%]">
           <div className="work-copy flex flex-col px-[36px] py-[24px]">
-            <p className="mb-[12px] text-[13px] font-semibold uppercase tracking-[0.18em] text-secondary">Selected Work</p>
-            <h1 className="text-[26px] font-normal leading-[0.98] tracking-[-0.055em] md:text-[46px]">
+            <p className="hero-eyebrow mb-[12px] font-semibold uppercase tracking-[0.18em] text-secondary">Selected Work</p>
+            <h1 className="hero-title font-normal leading-[0.98] tracking-[-0.055em]">
               <span className="block whitespace-nowrap">Immersive Experiences</span>
               <span className="block whitespace-nowrap">Brought to Life</span>
             </h1>
-            <p className="mt-[12px] w-full max-w-full text-[17px] leading-[1.45] text-secondary md:w-[760px] md:max-w-none">
+            <p className="hero-description mt-[12px] w-full max-w-full leading-[1.45] text-secondary md:w-[760px] md:max-w-none">
               A selection of our work across concerts, brand experiences, projection mapping<br />
               and technical production.
             </p>
