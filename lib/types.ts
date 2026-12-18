@@ -1,0 +1,42 @@
+export type ProjectCategory =
+  | "Concerts"
+  | "Concert"
+  | "Brand & Corporate"
+  | "Product Launches"
+  | "Corporate Events"
+  | "Projection Mapping"
+  | "Technical Production"
+  | "Installations"
+  | "Concert Production"
+  | "Immersive Experience"
+  | "Full Technical Production";
+
+export type Project = {
+  id: string;
+  title: string;
+  slug: string;
+  category: ProjectCategory;
+  display_category?: string;
+  services?: string;
+  client: string;
+  year: number;
+  description: string;
+  cover_url: string;
+  gallery_urls: string[];
+  video_url?: string | null;
+  featured: boolean;
+  status: "draft" | "published";
+  seo_title?: string | null;
+  seo_description?: string | null;
+};
+
+export type Inquiry = {
+  id: string;
+  name: string;
+  email: string;
+  company: string | null;
+  project_type: string;
+  brief: string;
+  status: "new" | "read" | "contacted" | "closed";
+  created_at: string;
+};
