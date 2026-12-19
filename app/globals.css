@@ -2049,6 +2049,10 @@ main {
 }
 
 .pwa-startup-screen[data-state="starting"] {
+  animation: vam-startup-fallback 10s steps(1, end) forwards;
+}
+
+.pwa-startup-screen[data-animate="true"] {
   animation: vam-startup-background 1.35s ease-out forwards, vam-startup-fallback 10s steps(1, end) forwards;
 }
 
@@ -2093,16 +2097,16 @@ main {
   transform: translateY(-50%);
 }
 
-.pwa-startup-screen[data-state="starting"] .pwa-startup-mark {
+.pwa-startup-screen[data-animate="true"] .pwa-startup-mark {
   display: block;
   animation: vam-splash-mark 1.35s cubic-bezier(.5, 0, .2, 1) forwards;
 }
 
-.pwa-startup-screen[data-state="starting"] .pwa-startup-logo {
+.pwa-startup-screen[data-animate="true"] .pwa-startup-logo {
   animation: vam-splash-logo 1.35s ease-out forwards;
 }
 
-.pwa-startup-screen[data-state="starting"] .pwa-startup-orbit {
+.pwa-startup-screen[data-animate="true"] .pwa-startup-orbit {
   opacity: 0;
   animation: vam-splash-orbit 1.35s ease-out forwards;
 }

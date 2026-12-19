@@ -7,6 +7,9 @@ type StartupState = "starting" | "ready" | "offline" | "timeout";
 export function AppStartupLoader() {
   const [startupState, setStartupState] = useState<StartupState>("starting");
   const [offline, setOffline] = useState(false);
+  const [appReady, setAppReady] = useState(false);
+  const [introComplete, setIntroComplete] = useState(false);
+  const [animateSplash, setAnimateSplash] = useState(false);
   const standaloneRef = useRef(false);
 
   useEffect(() => {
@@ -17,6 +20,10 @@ export function AppStartupLoader() {
       iosNavigator.standalone === true;
     standaloneRef.current = standalone;
     if (standalone) document.documentElement.dataset.pwa = "true";
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let timeout = 0;
+    let frame = 0;
 
     const handleOffline = () => {
       setOffline(true);
@@ -31,18 +38,19 @@ export function AppStartupLoader() {
     window.addEventListener("online", handleOnline);
     setOffline(!navigator.onLine);
 
-    let timeout = 0;
-    let frame = 0;
     if (!navigator.onLine && standalone) {
       setStartupState("offline");
+      setIntroComplete(true);
     } else {
-      timeout = window.setTimeout(() => {
-        setStartupState((current) => current === "starting" ? "timeout" : current);
-      }, 10000);
-      frame = window.requestAnimationFrame(() => {
-        window.clearTimeout(timeout);
-        setStartupState((current) => current === "starting" ? "ready" : current);
-      });
+      if (standalone && !reducedMotion) {
+        setAnimateSplash(true);
+        timeout = window.setTimeout(() => {
+          setStartupState((current) => current === "starting" ? "timeout" : current);
+        }, 10000);
+      } else {
+        setIntroComplete(true);
+      }
+      frame = window.requestAnimationFrame(() => setAppReady(true));
     }
 
     return () => {
@@ -52,6 +60,12 @@ export function AppStartupLoader() {
       window.removeEventListener("online", handleOnline);
     };
   }, []);
+
+  useEffect(() => {
+    if (startupState === "starting" && appReady && introComplete) {
+      setStartupState("ready");
+    }
+  }, [appReady, introComplete, startupState]);
 
   function retry() {
     if (!navigator.onLine) {
@@ -69,8 +83,14 @@ export function AppStartupLoader() {
         <section
           className="pwa-startup-screen"
           data-state={startupState}
+          data-animate={animateSplash && startupState === "starting" ? "true" : undefined}
           aria-busy={startupState === "starting"}
           aria-label="VAM startup"
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget && event.animationName === "vam-startup-background") {
+              setIntroComplete(true);
+            }
+          }}
         >
           <div className="pwa-startup-brand" aria-hidden="true">
             <span className="pwa-startup-mark" />
