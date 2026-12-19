@@ -1,10 +1,12 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { WorkExplorer } from "@/components/WorkExplorer";
+import { connection } from "next/server";
 import { getPublishedProjects } from "@/lib/projects";
 import { getSiteSettings } from "@/lib/site-settings";
 
 export default async function WorkPage() {
+  await connection();
   const projects = await getPublishedProjects();
   const settings = await getSiteSettings();
   return (

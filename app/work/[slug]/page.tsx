@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProjectCard } from "@/components/ProjectCard";
+import { connection } from "next/server";
 import { getProjectBySlug, getPublishedProjects } from "@/lib/projects";
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+  await connection();
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) notFound();

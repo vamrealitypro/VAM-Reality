@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ContactForm } from "@/components/ContactForm";
+import { connection } from "next/server";
 import { getSiteSettings } from "@/lib/site-settings";
 
 function ContactIcon({ name }: { name: "email" | "phone" | "booking" }) {
@@ -14,6 +15,7 @@ function ContactIcon({ name }: { name: "email" | "phone" | "booking" }) {
 }
 
 export default async function ContactPage() {
+  await connection();
   const settings = await getSiteSettings();
   return (
     <>

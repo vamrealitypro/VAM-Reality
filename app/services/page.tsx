@@ -2,10 +2,12 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ServiceIcon } from "@/components/ServiceIcon";
+import { connection } from "next/server";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getServices } from "@/lib/services";
 
 export default async function ServicesPage() {
+  await connection();
   const [settings, siteServices] = await Promise.all([getSiteSettings(), getServices()]);
   return (
     <>

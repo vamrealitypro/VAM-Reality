@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { connection } from "next/server";
 import { getSiteSettings } from "@/lib/site-settings";
 
 type AboutFeature = {
@@ -22,6 +23,7 @@ function FeatureIcon({ name }: { name: AboutFeature["icon"] }) {
 }
 
 export default async function AboutPage() {
+  await connection();
   const settings = await getSiteSettings();
   const stats = Array.isArray(settings.about_stats) ? settings.about_stats as [string, string][] : [];
   const configuredFeatures = Array.isArray(settings.about_features) ? settings.about_features as AboutFeature[] : [];

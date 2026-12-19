@@ -3,11 +3,13 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProjectCard } from "@/components/ProjectCard";
 import { ServiceIcon } from "@/components/ServiceIcon";
+import { connection } from "next/server";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getFeaturedProjects } from "@/lib/projects";
 import { getServices } from "@/lib/services";
 
 export default async function HomePage() {
+  await connection();
   const [settings, projects, siteServices] = await Promise.all([
     getSiteSettings(),
     getFeaturedProjects(),
