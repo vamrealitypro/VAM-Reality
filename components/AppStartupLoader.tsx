@@ -8,6 +8,7 @@ export function AppStartupLoader() {
   const [startupState, setStartupState] = useState<StartupState>("starting");
   const [offline, setOffline] = useState(false);
   const [appReady, setAppReady] = useState(false);
+  const [introComplete, setIntroComplete] = useState(false);
 
   useEffect(() => {
     let timeout = 0;
@@ -29,7 +30,7 @@ export function AppStartupLoader() {
       window.clearTimeout(timeout);
       setAppReady(true);
       setStartupState((current) =>
-        current === "offline" || current === "timeout" ? "ready" : current
+        current === "offline" ? "ready" : current
       );
     };
 
@@ -58,10 +59,14 @@ export function AppStartupLoader() {
   }, []);
 
   useEffect(() => {
-    if (appReady && (startupState === "starting" || startupState === "timeout")) {
+    if (
+      appReady &&
+      introComplete &&
+      (startupState === "starting" || startupState === "timeout")
+    ) {
       setStartupState("ready");
     }
-  }, [appReady, startupState]);
+  }, [appReady, introComplete, startupState]);
 
   function retry() {
     if (!navigator.onLine) {
@@ -85,7 +90,19 @@ export function AppStartupLoader() {
         >
           <div className="pwa-startup-brand" aria-hidden="true">
             <span className="pwa-startup-mark" />
-            <img src="/assets/vam-logo-white.svg" alt="" className="pwa-startup-logo" />
+            <img
+              src="/assets/vam-logo-white.svg"
+              alt=""
+              className="pwa-startup-logo"
+              onAnimationEnd={(event) => {
+                if (
+                  event.animationName === "vam-splash-logo" ||
+                  event.animationName === "vam-splash-reduced-fade"
+                ) {
+                  setIntroComplete(true);
+                }
+              }}
+            />
             <span className="pwa-startup-orbit" />
           </div>
           {startupState === "starting" ? (
