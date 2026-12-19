@@ -89,11 +89,15 @@ export function AppStartupLoader() {
           aria-label="VAM startup"
         >
           <div className="pwa-startup-brand" aria-hidden="true">
-            <span className="pwa-startup-mark" />
+            <img
+              src="/assets/vam-logo-black.svg"
+              alt=""
+              className="pwa-startup-logo pwa-startup-logo-dark"
+            />
             <img
               src="/assets/vam-logo-white.svg"
               alt=""
-              className="pwa-startup-logo"
+              className="pwa-startup-logo pwa-startup-logo-light"
               onAnimationEnd={(event) => {
                 if (
                   event.animationName === "vam-splash-logo" ||

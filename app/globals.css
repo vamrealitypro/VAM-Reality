@@ -2042,7 +2042,7 @@ main {
   justify-content: center;
   flex-direction: column;
   gap: 24px;
-  background: #142d5c;
+  background: #fff;
   color: #fff;
   overflow: hidden;
   padding: 24px;
@@ -2053,7 +2053,8 @@ main {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: radial-gradient(ellipse at 50% 42%, #19366e 0%, #142d5c 54%, #0b1c3b 100%);
+  background: linear-gradient(180deg, #075b9d 0%, #103d69 38%, #091b34 70%, #03070f 100%);
+  opacity: 1;
   content: "";
 }
 
@@ -2063,13 +2064,13 @@ main {
 }
 
 .pwa-startup-screen[data-state="starting"] {
-  background-color: #000;
+  background-color: #fff;
   animation: vam-startup-fallback 12s steps(1, end) forwards;
 }
 
 .pwa-startup-screen[data-animate="true"] {
-  background-color: #000;
-  animation: vam-startup-background 4.1s ease-in-out forwards, vam-startup-fallback 12s steps(1, end) forwards;
+  background-color: #fff;
+  animation: vam-startup-fallback 12s steps(1, end) forwards;
 }
 
 .pwa-startup-screen[data-animate="true"]::before {
@@ -2082,9 +2083,9 @@ main {
 }
 
 .pwa-startup-brand {
-  --splash-logo-width: min(220px, 58vw);
-  --splash-logo-shift: clamp(-36px, -8.5vw, -27px);
-  --splash-dot-size: clamp(36px, 12vw, 48px);
+  --splash-logo-width: min(230px, 58vw);
+  --splash-logo-shift: clamp(-42px, -10vw, -30px);
+  --splash-dot-size: clamp(40px, 13vw, 56px);
   --splash-dot-offset: clamp(112px, 36.5vw, 137px);
   position: relative;
   display: grid;
@@ -2094,25 +2095,21 @@ main {
 }
 
 .pwa-startup-logo {
+  position: absolute;
   display: block;
   width: var(--splash-logo-width);
   height: auto;
   object-fit: contain;
-  opacity: 1;
+  opacity: 0;
   transform: none;
 }
 
-.pwa-startup-mark {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 1;
-  display: none;
-  width: clamp(112px, 36vw, 160px);
-  aspect-ratio: 1;
-  border-radius: 30%;
-  background: linear-gradient(155deg, #1d3d77 5%, #10244a 58%, #050a13 100%);
-  box-shadow: 0 12px 40px rgba(18, 54, 113, .2);
+.pwa-startup-logo-dark {
+  opacity: 0;
+}
+
+.pwa-startup-logo-light {
+  opacity: 1;
 }
 
 .pwa-startup-orbit {
@@ -2124,15 +2121,22 @@ main {
   border-radius: 50%;
   background: linear-gradient(145deg, #1d3d77, #07101f);
   opacity: 0;
-  transform: translate(-50%, -50%) scale(.24);
+  transform: translate(-50%, -50%);
 }
 
-.pwa-startup-screen[data-animate="true"] .pwa-startup-mark {
-  display: block;
-  animation: vam-splash-mark 4.1s cubic-bezier(.4, 0, .2, 1) forwards;
+.pwa-startup-screen:not([data-animate="true"]) .pwa-startup-orbit {
+  display: none;
 }
 
-.pwa-startup-screen[data-animate="true"] .pwa-startup-logo {
+.pwa-startup-screen:not([data-animate="true"]) .pwa-startup-logo-dark {
+  display: none;
+}
+
+.pwa-startup-screen[data-animate="true"] .pwa-startup-logo-dark {
+  animation: vam-splash-logo-dark 4.1s cubic-bezier(.4, 0, .2, 1) forwards;
+}
+
+.pwa-startup-screen[data-animate="true"] .pwa-startup-logo-light {
   animation: vam-splash-logo 4.1s cubic-bezier(.4, 0, .2, 1) forwards;
 }
 
@@ -2140,36 +2144,29 @@ main {
   animation: vam-splash-orbit 4.1s cubic-bezier(.4, 0, .2, 1) forwards;
 }
 
-@keyframes vam-startup-background {
-  0%, 95% { background-color: #000; }
-  100% { background-color: #142d5c; }
-}
-
 @keyframes vam-splash-gradient {
-  0%, 95% { opacity: 0; }
-  100% { opacity: 1; }
+  0%, 54% { opacity: 0; }
+  82%, 100% { opacity: 1; }
 }
 
-@keyframes vam-splash-mark {
-  0%, 16% { opacity: 0; transform: translate(-50%, -50%) scale(.72) rotate(0); }
-  18% { opacity: 1; transform: translate(-50%, -50%) scale(.72) rotate(0); border-radius: 30%; }
-  25%, 32% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); border-radius: 30%; }
-  36%, 51% { opacity: 1; transform: translate(-50%, -50%) scale(1.5) rotate(-35deg); border-radius: 42% 26% 38% 30%; }
-  58%, 68% { opacity: 1; transform: translate(-50%, -50%) scale(.3) rotate(0); border-radius: 50%; }
-  72%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(0); border-radius: 50%; }
+@keyframes vam-splash-logo-dark {
+  0%, 18% { opacity: 0; transform: translateX(0) scale(.96); }
+  27% { opacity: 1; transform: translateX(var(--splash-logo-shift)) scale(1); }
+  42%, 60% { opacity: 1; transform: translateX(var(--splash-logo-shift)) scale(1); }
+  76%, 100% { opacity: 0; transform: translateX(var(--splash-logo-shift)) scale(1); }
 }
 
 @keyframes vam-splash-orbit {
-  0%, 53% { opacity: 0; transform: translate(-50%, -50%) scale(.24); }
-  60%, 70% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  78%, 95% { opacity: 1; transform: translate(calc(-50% + var(--splash-dot-offset)), -50%) scale(1); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--splash-dot-offset) + 8px), -50%) scale(.75); }
+  0%, 16% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  25% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  42%, 58% { opacity: 1; transform: translate(calc(-50% + var(--splash-dot-offset)), -50%) scale(1); }
+  76%, 100% { opacity: 0; transform: translate(calc(-50% + var(--splash-dot-offset) + 8px), -50%) scale(.75); }
 }
 
 @keyframes vam-splash-logo {
-  0%, 74% { opacity: 0; transform: translateX(0) scale(.96); }
-  78%, 82% { opacity: 1; transform: translateX(var(--splash-logo-shift)) scale(1); }
-  100% { opacity: 1; transform: translateX(0) scale(1); }
+  0%, 62% { opacity: 0; transform: translateX(var(--splash-logo-shift)) scale(.98); }
+  74% { opacity: 1; transform: translateX(var(--splash-logo-shift)) scale(1); }
+  100% { opacity: 1; transform: none; }
 }
 
 .pwa-startup-screen p {
@@ -2294,13 +2291,17 @@ main {
     opacity: 1;
   }
 
-  .pwa-startup-screen[data-animate="true"] .pwa-startup-mark,
   .pwa-startup-screen[data-animate="true"] .pwa-startup-orbit {
     display: none;
     animation: none;
   }
 
-  .pwa-startup-screen[data-animate="true"] .pwa-startup-logo {
+  .pwa-startup-screen[data-animate="true"] .pwa-startup-logo-dark {
+    display: none;
+    animation: none;
+  }
+
+  .pwa-startup-screen[data-animate="true"] .pwa-startup-logo-light {
     animation: vam-splash-reduced-fade 180ms ease-out both;
     opacity: 1;
     transform: none;
