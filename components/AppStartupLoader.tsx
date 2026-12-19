@@ -72,12 +72,13 @@ export function AppStartupLoader() {
           aria-busy={startupState === "starting"}
           aria-label="VAM startup"
         >
-          <img src="/assets/vam-logo-white.svg" alt="VAM" className="pwa-startup-logo" />
+          <div className="pwa-startup-brand" aria-hidden="true">
+            <span className="pwa-startup-mark" />
+            <img src="/assets/vam-logo-white.svg" alt="" className="pwa-startup-logo" />
+            <span className="pwa-startup-orbit" />
+          </div>
           {startupState === "starting" ? (
-            <>
-              <p role="status" aria-live="polite">Loading VAM</p>
-              <span className="pwa-startup-dots" aria-hidden="true"><i /><i /><i /></span>
-            </>
+            <p className="sr-only" role="status" aria-live="polite">Loading VAM</p>
           ) : (
             <div className="pwa-startup-message" role="alert">
               <p>{startupState === "offline"
