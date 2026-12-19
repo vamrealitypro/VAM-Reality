@@ -15,7 +15,13 @@ export const metadata: Metadata = {
     template: "%s — VAM"
   },
   description:
-    "VAM creates immersive digital experiences, concerts, projection mapping and technical production."
+    "VAM creates immersive digital experiences, concerts, projection mapping and technical production.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "VAM",
+    statusBarStyle: "black"
+  }
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
