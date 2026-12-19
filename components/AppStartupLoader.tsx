@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type StartupState = "starting" | "ready" | "offline" | "timeout";
 
@@ -10,6 +10,7 @@ export function AppStartupLoader() {
   const [appReady, setAppReady] = useState(false);
   const [introComplete, setIntroComplete] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const introHoldTimeout = useRef<number | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -53,6 +54,9 @@ export function AppStartupLoader() {
 
     return () => {
       window.clearTimeout(timeout);
+      if (introHoldTimeout.current !== null) {
+        window.clearTimeout(introHoldTimeout.current);
+      }
       window.cancelAnimationFrame(frame);
       window.removeEventListener("load", handleLoad);
       window.removeEventListener("offline", handleOffline);
@@ -107,7 +111,13 @@ export function AppStartupLoader() {
                   event.animationName === "vam-splash-logo" ||
                   event.animationName === "vam-splash-reduced-fade"
                 ) {
-                  setIntroComplete(true);
+                  if (introHoldTimeout.current !== null) {
+                    window.clearTimeout(introHoldTimeout.current);
+                  }
+                  introHoldTimeout.current = window.setTimeout(() => {
+                    setIntroComplete(true);
+                    introHoldTimeout.current = null;
+                  }, 3000);
                 }
               }}
             />
