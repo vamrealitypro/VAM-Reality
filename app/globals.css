@@ -2034,6 +2034,7 @@ main {
 }
 
 .pwa-startup-screen {
+  --splash-duration: 4s;
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -2053,13 +2054,12 @@ main {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(180deg, #075b9d 0%, #103d69 38%, #091b34 70%, #03070f 100%);
+  background: linear-gradient(180deg, #006fc8 -11.3%, #0c1936 60%, #000 111.3%);
   opacity: 1;
   content: "";
 }
 
 .pwa-startup-screen > * {
-  position: relative;
   z-index: 1;
 }
 
@@ -2075,7 +2075,7 @@ main {
 
 .pwa-startup-screen[data-animate="true"]::before {
   opacity: 0;
-  animation: vam-splash-gradient 4.1s ease-in-out forwards;
+  animation: vam-splash-gradient var(--splash-duration) cubic-bezier(.45, 0, .55, 1) forwards;
 }
 
 @keyframes vam-startup-fallback {
@@ -2083,13 +2083,13 @@ main {
 }
 
 .pwa-startup-brand {
-  --splash-logo-width: min(230px, 58vw);
-  --splash-logo-shift: clamp(-42px, -10vw, -30px);
-  --splash-dot-size: clamp(40px, 13vw, 56px);
-  --splash-dot-offset: clamp(112px, 36.5vw, 137px);
+  --splash-logo-width: min(226px, 57.5vw);
+  --splash-logo-shift: clamp(-42px, -10.7vw, -30px);
+  --splash-mark-width: min(163px, 41.48vw);
+  --splash-dot-offset: clamp(112px, 34.8vw, 137px);
   position: relative;
   display: grid;
-  width: min(370px, 94vw);
+  width: min(370px, 100%);
   height: clamp(160px, 45vw, 190px);
   place-items: center;
 }
@@ -2104,6 +2104,20 @@ main {
   transform: none;
 }
 
+.pwa-startup-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: block;
+  width: var(--splash-mark-width);
+  aspect-ratio: 1;
+  border-radius: 50px;
+  background: linear-gradient(180deg, #006fc8 0%, #0c1936 58.1731%, #000 100%);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+
 .pwa-startup-logo-dark {
   opacity: 0;
 }
@@ -2112,19 +2126,7 @@ main {
   opacity: 1;
 }
 
-.pwa-startup-orbit {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--splash-dot-size);
-  height: var(--splash-dot-size);
-  border-radius: 50%;
-  background: linear-gradient(145deg, #1d3d77, #07101f);
-  opacity: 0;
-  transform: translate(-50%, -50%);
-}
-
-.pwa-startup-screen:not([data-animate="true"]) .pwa-startup-orbit {
+.pwa-startup-screen:not([data-animate="true"]) .pwa-startup-mark {
   display: none;
 }
 
@@ -2133,39 +2135,50 @@ main {
 }
 
 .pwa-startup-screen[data-animate="true"] .pwa-startup-logo-dark {
-  animation: vam-splash-logo-dark 4.1s cubic-bezier(.4, 0, .2, 1) forwards;
+  animation: vam-splash-logo-dark var(--splash-duration) cubic-bezier(.45, 0, .55, 1) forwards;
 }
 
 .pwa-startup-screen[data-animate="true"] .pwa-startup-logo-light {
-  animation: vam-splash-logo 4.1s cubic-bezier(.4, 0, .2, 1) forwards;
+  animation: vam-splash-logo var(--splash-duration) cubic-bezier(.45, 0, .55, 1) forwards;
 }
 
-.pwa-startup-screen[data-animate="true"] .pwa-startup-orbit {
-  animation: vam-splash-orbit 4.1s cubic-bezier(.4, 0, .2, 1) forwards;
+.pwa-startup-screen[data-animate="true"] .pwa-startup-mark {
+  animation: vam-splash-mark var(--splash-duration) cubic-bezier(.45, 0, .55, 1) forwards;
+}
+
+.pwa-startup-screen[data-animate="true"]:not([data-mounted="true"])::before,
+.pwa-startup-screen[data-animate="true"]:not([data-mounted="true"]) .pwa-startup-mark,
+.pwa-startup-screen[data-animate="true"]:not([data-mounted="true"]) .pwa-startup-logo-dark,
+.pwa-startup-screen[data-animate="true"]:not([data-mounted="true"]) .pwa-startup-logo-light {
+  animation-play-state: paused;
 }
 
 @keyframes vam-splash-gradient {
-  0%, 54% { opacity: 0; }
-  82%, 100% { opacity: 1; }
+  0%, 84% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes vam-splash-mark {
+  0%, 8% { opacity: 0; transform: translate(-50%, -50%) scale(.7) rotate(0); border-radius: 50px; }
+  13% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); border-radius: 50px; }
+  25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(24deg); border-radius: 43.5px; }
+  37.5%, 40% { opacity: 1; transform: translate(-50%, -50%) scale(1.378) rotate(57deg); border-radius: 36.3px; }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(.344) rotate(0); border-radius: 50%; }
+  64% { opacity: 1; transform: translate(-50%, -50%) scale(.344) rotate(0); border-radius: 50%; }
+  75%, 90% { opacity: 1; transform: translate(calc(-50% + var(--splash-dot-offset)), -50%) scale(.344); border-radius: 50%; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--splash-dot-offset) + 8px), -50%) scale(.26); border-radius: 50%; }
 }
 
 @keyframes vam-splash-logo-dark {
-  0%, 18% { opacity: 0; transform: translateX(0) scale(.96); }
-  27% { opacity: 1; transform: translateX(var(--splash-logo-shift)) scale(1); }
-  42%, 60% { opacity: 1; transform: translateX(var(--splash-logo-shift)) scale(1); }
-  76%, 100% { opacity: 0; transform: translateX(var(--splash-logo-shift)) scale(1); }
-}
-
-@keyframes vam-splash-orbit {
-  0%, 16% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  25% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  42%, 58% { opacity: 1; transform: translate(calc(-50% + var(--splash-dot-offset)), -50%) scale(1); }
-  76%, 100% { opacity: 0; transform: translate(calc(-50% + var(--splash-dot-offset) + 8px), -50%) scale(.75); }
+  0%, 68% { opacity: 0; transform: translateX(0) scale(.96); }
+  75% { opacity: 1; transform: translateX(var(--splash-logo-shift)) scale(1); }
+  84%, 88% { opacity: 1; transform: translateX(var(--splash-logo-shift)) scale(1); }
+  96%, 100% { opacity: 0; transform: translateX(var(--splash-logo-shift)) scale(1); }
 }
 
 @keyframes vam-splash-logo {
-  0%, 62% { opacity: 0; transform: translateX(var(--splash-logo-shift)) scale(.98); }
-  74% { opacity: 1; transform: translateX(var(--splash-logo-shift)) scale(1); }
+  0%, 88% { opacity: 0; transform: translateX(var(--splash-logo-shift)) scale(.98); }
+  96% { opacity: 1; transform: translateX(var(--splash-logo-shift)) scale(1); }
   100% { opacity: 1; transform: none; }
 }
 
@@ -2291,7 +2304,7 @@ main {
     opacity: 1;
   }
 
-  .pwa-startup-screen[data-animate="true"] .pwa-startup-orbit {
+  .pwa-startup-screen[data-animate="true"] .pwa-startup-mark {
     display: none;
     animation: none;
   }

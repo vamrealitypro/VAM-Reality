@@ -9,8 +9,10 @@ export function AppStartupLoader() {
   const [offline, setOffline] = useState(false);
   const [appReady, setAppReady] = useState(false);
   const [introComplete, setIntroComplete] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     let timeout = 0;
     let frame = 0;
     const handleLoad = () => {
@@ -85,10 +87,12 @@ export function AppStartupLoader() {
           className="pwa-startup-screen"
           data-state={startupState}
           data-animate={startupState === "starting" ? "true" : undefined}
+          data-mounted={mounted ? "true" : undefined}
           aria-busy={startupState === "starting"}
           aria-label="VAM startup"
         >
           <div className="pwa-startup-brand" aria-hidden="true">
+            <span className="pwa-startup-mark" />
             <img
               src="/assets/vam-logo-black.svg"
               alt=""
@@ -107,7 +111,6 @@ export function AppStartupLoader() {
                 }
               }}
             />
-            <span className="pwa-startup-orbit" />
           </div>
           {startupState === "starting" ? (
             <p className="sr-only" role="status" aria-live="polite">Loading VAM</p>
