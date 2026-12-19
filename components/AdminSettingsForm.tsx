@@ -167,11 +167,11 @@ export function AdminSettingsForm({ settings, status, statusType }: { settings: 
           <h2>Homepage Content</h2>
           <div className="admin-settings-grid">
             <label><span>Hero eyebrow</span><input name="hero_eyebrow" defaultValue={text(settings, "hero_eyebrow")} /></label>
-            <label><span>Hero CTA text</span><input name="hero_cta_text" defaultValue={text(settings, "hero_cta_text", "View Our Work")} /></label>
+            <label><span>Hero CTA text</span><input name="hero_cta_text" defaultValue={text(settings, "hero_cta_text")} /></label>
             <label className="full"><span>Homepage headline</span><input name="hero_headline" defaultValue={text(settings, "hero_headline")} /></label>
             <label className="full"><span>Homepage description</span><textarea name="hero_description" rows={4} defaultValue={text(settings, "hero_description")} /></label>
             <ImageField name="hero_image_url" label="Homepage hero image" value={values.hero_image_url} onChange={(value) => setValues((current) => ({ ...current, hero_image_url: value }))} />
-            <label><span>Homepage CTA URL</span><input name="hero_cta_url" defaultValue={text(settings, "hero_cta_url", "/work")} /></label>
+            <label><span>Homepage CTA URL</span><input name="hero_cta_url" defaultValue={text(settings, "hero_cta_url")} /></label>
           </div>
         </section>
 

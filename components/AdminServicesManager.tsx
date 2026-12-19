@@ -19,8 +19,6 @@ type Props = {
   notification?: string;
 };
 
-const fallbackImages = ["/assets/work-samsung.jpg", "/assets/work-ubl.jpg", "/assets/work-momentum.jpg", "/assets/work-quaid.jpg"];
-
 export function AdminServicesManager({ initialServices, initialError, notification }: Props) {
   const supabase = createClient();
   const [services, setServices] = useState(initialServices);
@@ -80,9 +78,14 @@ export function AdminServicesManager({ initialServices, initialError, notificati
         </section>
       ) : (
         <div className="admin-services-grid">
-          {services.map((service, index) => (
+          {services.map((service) => (
             <article className="admin-service-card" key={service.id}>
-              <div className="admin-service-image" style={{ backgroundImage: `url(${service.image_url || fallbackImages[index % fallbackImages.length]})` }} role="img" aria-label={`${service.title} cover`} />
+              <div
+                className={`admin-service-image${service.image_url ? "" : " empty"}`}
+                style={service.image_url ? { backgroundImage: `url(${service.image_url})` } : undefined}
+                role={service.image_url ? "img" : undefined}
+                aria-label={service.image_url ? `${service.title} cover` : undefined}
+              />
               <div className="admin-service-card-body">
                 <h2>{service.title}</h2>
                 <p>{service.description}</p>
@@ -182,7 +185,14 @@ function ServiceEditor({ service, uploading, uploadImage, onClose }: {
           </div>
           <div className="admin-service-image-editor">
             <span>Cover Image</span>
-            <div className="admin-service-image-preview" style={{ backgroundImage: `url(${imageUrl || fallbackImages[0]})` }} role="img" aria-label="Service cover preview" />
+            <div
+              className={`admin-service-image-preview${imageUrl ? "" : " empty"}`}
+              style={imageUrl ? { backgroundImage: `url(${imageUrl})` } : undefined}
+              role={imageUrl ? "img" : undefined}
+              aria-label={imageUrl ? "Service cover preview" : undefined}
+            >
+              {!imageUrl && <span>No cover image selected</span>}
+            </div>
             <label className="admin-service-upload">
               <input type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) setCropFile(file); }} />
               {uploading ? "Uploading…" : "Replace Image"}

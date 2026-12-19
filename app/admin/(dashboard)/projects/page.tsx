@@ -4,7 +4,7 @@ import { DeleteProjectButton } from "@/components/DeleteProjectButton";
 
 export default async function ProjectsAdminPage() {
   const supabase = await createClient();
-  const { data } = await supabase.from("projects").select("*").order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("projects").select("*").order("created_at", { ascending: false });
   const projects = data ?? [];
   return (
     <div className="admin-projects-page">
@@ -16,7 +16,12 @@ export default async function ProjectsAdminPage() {
         <Link href="/admin/projects/new" className="admin-projects-add">+ Add Project</Link>
       </div>
 
-      {projects.length === 0 ? (
+      {error ? (
+        <section className="admin-projects-empty" role="alert">
+          <h2>Projects could not be loaded</h2>
+          <p>Check the database connection and permissions, then reload this page.</p>
+        </section>
+      ) : projects.length === 0 ? (
         <section className="admin-projects-empty" aria-labelledby="projects-empty-title">
           <div className="admin-projects-empty-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">

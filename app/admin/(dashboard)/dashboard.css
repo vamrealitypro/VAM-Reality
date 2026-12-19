@@ -112,37 +112,6 @@
   display: none;
 }
 
-.admin-mobile-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.admin-mobile-bell {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid #dfe6ef;
-  border-radius: 50%;
-  background: #fff;
-  color: var(--admin-navy);
-}
-
-.admin-mobile-bell i {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 6px;
-  height: 6px;
-  border: 1px solid #fff;
-  border-radius: 50%;
-  background: #0875d1;
-}
-
 .admin-workspace {
   min-width: 0;
   width: calc(100% - 220px);
@@ -244,47 +213,6 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
-}
-
-.admin-heading-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.admin-heading-bell {
-  position: relative;
-  border: 1px solid #e3e9f1;
-  border-radius: 50%;
-  background: #fff;
-}
-
-.admin-heading-profile {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #344258;
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-@media (max-width: 767px) {
-  .admin-heading-actions {
-    width: 100%;
-  }
-  .admin-heading-actions,
-  .admin-heading-bell,
-  .admin-heading-profile {
-    display: none;
-  }
-
-  .admin-heading-profile {
-    display: none;
-  }
-
-  .admin-add-project {
-    margin-left: auto;
-  }
 }
 
 .admin-eyebrow {
@@ -402,13 +330,6 @@
   white-space: nowrap;
 }
 
-.admin-metric-period {
-  grid-column: 2;
-  margin-top: -12px;
-  color: #98a3b3;
-  font-size: 9px;
-}
-
 .admin-analytics {
   min-width: 0;
   display: grid;
@@ -426,14 +347,15 @@
 }
 
 .admin-chart-panel {
-  min-height: 278px;
+  min-height: 270px;
   padding: 18px 18px 12px;
 }
 
 .admin-panel-heading-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
@@ -452,11 +374,14 @@
 
 .admin-range {
   display: flex;
+  flex: 0 0 auto;
+  align-items: center;
   gap: 3px;
 }
 
 .admin-range button {
-  height: 25px;
+  min-width: 34px;
+  height: 30px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -478,7 +403,41 @@
   overflow: visible;
 }
 
+.admin-chart-empty,
+.admin-category-empty {
+  display: grid;
+  min-height: 208px;
+  place-items: center;
+  color: #8b97a8;
+  font-size: 12px;
+  text-align: center;
+}
+
+.admin-category-empty {
+  min-height: 190px;
+  padding: 18px;
+}
+
+.admin-data-error {
+  margin-top: 20px;
+  padding: 18px;
+  border-color: #f0caca;
+  background: #fffafa;
+}
+
+.admin-data-error h2 {
+  color: #9b2c2c;
+}
+
+.admin-data-error p {
+  margin: 8px 0 0;
+  color: #744;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
 .admin-donut-panel {
+  container-type: inline-size;
   min-height: 278px;
   padding: 18px;
 }
@@ -553,6 +512,31 @@
 .admin-donut-legend-row strong {
   color: #344258;
   font-weight: 700;
+}
+
+@container (min-width: 300px) {
+  .admin-donut-wrap {
+    grid-template-columns: 150px minmax(0, 1fr);
+    align-items: center;
+    justify-items: stretch;
+    column-gap: 12px;
+    margin-top: 14px;
+  }
+
+  .admin-donut {
+    width: 150px;
+    height: 150px;
+  }
+
+  .admin-donut::after {
+    inset: 31px;
+  }
+
+  .admin-donut-legend {
+    margin-top: 0;
+    gap: 8px;
+    font-size: 10px;
+  }
 }
 
 .admin-table-panel {
@@ -635,14 +619,9 @@
   font-weight: 700;
 }
 
-.admin-status.completed,
-.admin-status.published {
-  background: #e9f7f0;
-  color: #24885b;
-}
-
-.admin-status.completed {
-  background: #edf7f1;
+.admin-status.draft {
+  background: #f1f3f6;
+  color: #526176;
 }
 
 .admin-status.published {
@@ -650,12 +629,18 @@
   color: #0875d1;
 }
 
-.admin-actions {
+.admin-project-edit {
   border: 0;
   background: transparent;
-  color: #7b8798;
-  font-size: 18px;
-  letter-spacing: 1px;
+  color: #0875d1;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-projects-empty-cell {
+  padding: 22px 8px !important;
+  color: #8b97a8 !important;
+  text-align: center;
 }
 
 @media (max-width: 1100px) {
@@ -818,10 +803,6 @@
     gap: 10px;
     flex-direction: column;
   }
-  .admin-heading-actions {
-    display: none;
-    width: 100%;
-  }
   .admin-add-project {
     grid-column: 1 / -1;
     width: 100%;
@@ -871,28 +852,28 @@
   .admin-table-panel {
     padding: 14px;
   }
-  .admin-heading-bell {
-    width: 44px;
-    height: 44px;
-  }
-  .admin-heading-profile {
-    display: none !important;
-  }
-  .admin-line-chart {
-    height: 300px;
-  }
   .admin-chart-panel {
-    min-height: 350px;
+    min-height: 0;
   }
   .admin-panel-heading-row {
     align-items: flex-start;
+    gap: 8px;
   }
   .admin-range {
-    flex-wrap: nowrap;
+    width: 100%;
     justify-content: flex-end;
+    gap: 6px;
   }
   .admin-range button {
-    padding: 0 3px;
+    min-width: 42px;
+    height: 34px;
+    padding: 0 8px;
+  }
+  .admin-line-chart {
+    height: clamp(170px, 56vw, 230px);
+  }
+  .admin-chart-empty {
+    min-height: 180px;
   }
   .admin-project-table,
   .admin-table-scroll table {
@@ -928,7 +909,7 @@
     grid-template-columns: 90px minmax(0, 1fr);
   }
   .admin-project-table td:nth-child(2)::before {
-    content: "Service";
+    content: "Category";
     color: #8b97a8;
   }
   .admin-project-table td:nth-child(3)::before {
@@ -936,7 +917,7 @@
     color: #8b97a8;
   }
   .admin-project-table td:nth-child(4)::before {
-    content: "Views";
+    content: "Year";
     color: #8b97a8;
   }
   .admin-project-table td:nth-child(5)::before {
@@ -1574,6 +1555,10 @@
   background: #edf1f6 center / cover no-repeat;
 }
 
+.admin-service-image.empty {
+  background: #edf1f6;
+}
+
 .admin-service-card-body {
   min-width: 0;
   display: grid;
@@ -1777,8 +1762,16 @@
 
 .admin-service-image-preview {
   height: 170px;
+  display: grid;
+  place-items: center;
   border-radius: 11px;
   background: #edf1f6 center / cover no-repeat;
+  color: #8b97a8;
+  font-size: 12px;
+}
+
+.admin-service-image-preview.empty {
+  background: #f4f6f9;
 }
 
 .admin-service-upload {
@@ -2314,16 +2307,6 @@
     color: #aeb9c9;
   }
 
-  .admin-mobile-bell {
-    border-color: rgba(255,255,255,.22);
-    background: transparent;
-    color: #fff;
-  }
-
-  .admin-mobile-bell i {
-    border: 1px solid var(--admin-navy);
-  }
-
   .admin-mobile-avatar {
     width: 38px;
     height: 38px;
@@ -2374,7 +2357,6 @@
     flex-direction: column;
   }
 
-  .admin-heading-actions,
   .admin-services-heading .admin-services-add,
   .admin-projects-add,
   .admin-settings-save {
@@ -2420,10 +2402,6 @@
 @media (max-width: 430px) {
   .admin-metrics {
     grid-template-columns: 1fr;
-  }
-
-  .admin-heading-actions {
-    flex-wrap: wrap;
   }
 
   .admin-add-project {

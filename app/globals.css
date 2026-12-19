@@ -768,7 +768,8 @@ button, input, textarea, select {
 }
 
 .service-card {
-  height: 444px;
+  min-height: 444px;
+  height: auto;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 15px;
@@ -782,10 +783,15 @@ button, input, textarea, select {
   background-size: cover;
 }
 
+.service-card-image.empty {
+  background: #edf1f6;
+}
+
 .service-card-content {
   position: relative;
-  height: 224px;
-  padding: 24px 24px 22px;
+  min-height: 224px;
+  height: auto;
+  padding: 24px 24px 70px;
 }
 
 .service-card-title {
@@ -818,6 +824,28 @@ button, input, textarea, select {
   color: var(--secondary);
   font-size: 17px;
   line-height: 1.45;
+}
+
+.service-card-capabilities {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.4;
+  list-style: disc;
+}
+
+.services-empty-state {
+  grid-column: 1 / -1;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+  padding: 28px 20px;
+  color: var(--secondary);
+  text-align: center;
 }
 
 .service-card-arrow {
@@ -1160,8 +1188,8 @@ button, input, textarea, select {
 
 /* Shared responsive standards */
 :root {
-  --page-gutter: 34px;
-  --page-max: 1440px;
+  --page-gutter: 24px;
+  --page-max: 1600px;
 }
 
 body {
@@ -1249,7 +1277,7 @@ main {
 
 @media (max-width: 1200px) {
   :root {
-    --page-gutter: 20px;
+    --page-gutter: 16px;
   }
 
   .work-hero,

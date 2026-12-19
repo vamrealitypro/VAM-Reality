@@ -24,7 +24,7 @@ export default async function WorkPage() {
           </div>
           <div
             className="work-intro-media relative min-h-[252px] overflow-hidden rounded-b-[16px] bg-cover bg-center md:rounded-r-[16px] md:rounded-bl-none"
-            style={{ backgroundImage: `url(${settings.work_image_url || "/assets/work-intro-url.png"})` }}
+            style={settings.work_image_url ? { backgroundImage: `url(${settings.work_image_url})` } : undefined}
             role="img"
             aria-label="Immersive concert production"
           />

@@ -58,8 +58,10 @@ export async function saveProject(formData: FormData) {
     : supabase.from("projects").insert(payload);
   const { error } = await query;
   if (error) redirect(`/admin/projects/${id || "new"}?error=save`);
+  revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/work");
+  revalidatePath(`/work/${payload.slug}`);
   redirect(`/admin/projects?saved=${status}`);
 }
 
@@ -69,6 +71,7 @@ export async function deleteProject(formData: FormData) {
   if (!id) redirect("/admin/projects?error=delete");
   const { error } = await supabase.from("projects").delete().eq("id", id);
   if (error) redirect("/admin/projects?error=delete");
+  revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/work");
   redirect("/admin/projects");
@@ -100,6 +103,7 @@ export async function saveService(formData: FormData) {
     : supabase.from("services").insert(payload);
   const { error } = await query;
   if (error) redirect("/admin/services?error=save");
+  revalidatePath("/");
   revalidatePath("/admin/services");
   revalidatePath("/services");
   redirect("/admin/services?saved=success");
@@ -111,6 +115,7 @@ export async function deleteService(formData: FormData) {
   if (!id) redirect("/admin/services?error=delete");
   const { error } = await supabase.from("services").delete().eq("id", id);
   if (error) redirect("/admin/services?error=delete");
+  revalidatePath("/");
   revalidatePath("/admin/services");
   revalidatePath("/services");
   redirect("/admin/services?saved=deleted");
@@ -177,7 +182,14 @@ export async function saveSettings(formData: FormData) {
     seo_description: String(formData.get("seo_description") ?? "")
   };
   const { error } = await supabase.from("website_settings").upsert(payload);
-  if (error) redirect("/admin/settings?error=save");
+  if (error) {
+    console.error("Failed to save website settings:", { code: error.code, message: error.message });
+    if (error.code === "42501") redirect("/admin/settings?error=permission");
+    if (error.code === "PGRST204" || error.code === "42703") {
+      redirect("/admin/settings?error=schema");
+    }
+    redirect("/admin/settings?error=save");
+  }
   revalidatePath("/");
   revalidatePath("/work");
   revalidatePath("/services");

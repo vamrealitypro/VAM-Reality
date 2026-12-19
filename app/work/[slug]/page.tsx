@@ -30,11 +30,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <h2 className="text-2xl font-semibold">Project overview</h2>
               <p className="mt-4 max-w-3xl text-base leading-7 text-secondary">{project.description}</p>
             </div>
-            <dl className="grid grid-cols-2 gap-5 rounded-[14px] border border-border bg-white p-6 text-sm">
+            <dl className="grid grid-cols-2 gap-5 rounded-[14px] border border-border bg-white p-6 text-sm md:grid-cols-3">
               <div><dt className="text-secondary">Client</dt><dd className="mt-1 font-semibold">{project.client}</dd></div>
               <div><dt className="text-secondary">Year</dt><dd className="mt-1 font-semibold">{project.year}</dd></div>
               <div><dt className="text-secondary">Category</dt><dd className="mt-1 font-semibold">{project.category}</dd></div>
-              <div><dt className="text-secondary">Services</dt><dd className="mt-1 font-semibold">Creative &amp; Technical</dd></div>
             </dl>
           </div>
           {project.gallery_urls.length > 0 && (

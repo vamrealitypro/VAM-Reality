@@ -32,6 +32,14 @@ export type Project = {
   seo_description?: string | null;
 };
 
+export type Service = {
+  id: string;
+  title: string;
+  description: string;
+  capabilities: string[];
+  image_url: string;
+};
+
 export type Inquiry = {
   id: string;
   name: string;

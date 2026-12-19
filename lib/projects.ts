@@ -1,29 +1,51 @@
-import { createClient } from "@/lib/supabase/server";
-import { homepageProjects, sampleProjects } from "@/lib/data";
+import { createPublicClient } from "@/lib/supabase/public";
 import type { Project } from "@/lib/types";
 
-export async function getPublishedProjects(): Promise<Project[]> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return sampleProjects;
-  const supabase = await createClient();
-  const { data, error } = await supabase
+async function loadPublishedProjects(featuredOnly: boolean): Promise<Project[]> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    console.error("Supabase is not configured; public projects cannot be loaded.");
+    return [];
+  }
+
+  const supabase = createPublicClient();
+  let query = supabase
     .from("projects")
     .select("*")
     .eq("status", "published")
     .order("year", { ascending: false });
-  if (error) return sampleProjects;
-  return (data as Project[]) ?? sampleProjects;
+  if (featuredOnly) query = query.eq("featured", true);
+  const { data, error } = await query;
+  if (error) {
+    console.error("Failed to load public projects from Supabase:", error.message);
+    return [];
+  }
+  return (data as Project[]) ?? [];
+}
+
+export async function getPublishedProjects(): Promise<Project[]> {
+  return loadPublishedProjects(false);
+}
+
+export async function getFeaturedProjects(): Promise<Project[]> {
+  return loadPublishedProjects(true);
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | undefined> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
-    return [...homepageProjects, ...sampleProjects].find((project) => project.slug === slug);
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    console.error("Supabase is not configured; public project details cannot be loaded.");
+    return undefined;
   }
-  const supabase = await createClient();
-  const { data } = await supabase
+
+  const supabase = createPublicClient();
+  const { data, error } = await supabase
     .from("projects")
     .select("*")
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
+  if (error) {
+    console.error(`Failed to load public project "${slug}" from Supabase:`, error.message);
+    return undefined;
+  }
   return (data as Project | null) ?? undefined;
 }

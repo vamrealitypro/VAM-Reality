@@ -89,23 +89,15 @@ export function AdminSidebar() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/vam-logo-black.svg" alt="VAM" />
         </Link>
-        <div className="admin-mobile-actions">
-          <button type="button" className="admin-mobile-bell" aria-label="Notifications">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
+        <button type="button" className="admin-mobile-menu" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="admin-mobile-drawer" aria-label={open ? "Close admin menu" : "Open admin menu"}>
+          {open ? (
+            <span aria-hidden="true">×</span>
+          ) : (
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
             </svg>
-            <i aria-hidden="true" />
-          </button>
-          <button type="button" className="admin-mobile-menu" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="admin-mobile-drawer" aria-label={open ? "Close admin menu" : "Open admin menu"}>
-            {open ? (
-              <span aria-hidden="true">×</span>
-            ) : (
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-            )}
-          </button>
-        </div>
+          )}
+        </button>
         <div id="admin-mobile-drawer" className={`admin-mobile-drawer${open ? " open" : ""}`}>
           <div className="admin-mobile-drawer-account">
             <span className="admin-mobile-avatar">AD</span>

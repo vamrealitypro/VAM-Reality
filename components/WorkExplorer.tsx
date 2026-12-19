@@ -2,18 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Project } from "@/lib/types";
 
-const filters = [
-  { label: "All Work", count: 6, category: "all", icon: "all" },
-  { label: "Concerts", count: 1, category: "Concerts", icon: "music" },
-  { label: "Brand & Corporate", count: 3, category: "Brand & Corporate", icon: "layers" },
-  { label: "Projection Mapping", count: 1, category: "Projection Mapping", icon: "screen" },
-  { label: "Technical Production", count: 1, category: "Technical Production", icon: "gear" }
-] as const;
+type FilterIconName = "all" | "music" | "layers" | "screen" | "gear";
+type ProjectFilter = { label: string; count: number; category: string; icon: FilterIconName };
 
-function FilterIcon({ name }: { name: (typeof filters)[number]["icon"] }) {
+function FilterIcon({ name }: { name: FilterIconName }) {
   if (name === "all") return null;
   if (name === "music") {
     return <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-none stroke-current" strokeWidth="1.6"><path d="M9 18V5l10-2v13M9 9l10-2"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>;
@@ -32,6 +27,29 @@ function FilterIcon({ name }: { name: (typeof filters)[number]["icon"] }) {
 
 export function WorkExplorer({ projects }: { projects: Project[] }) {
   const [filter, setFilter] = useState("all");
+  const filters = useMemo<ProjectFilter[]>(() => {
+    const categoryCounts = new Map<string, number>();
+    for (const project of projects) {
+      categoryCounts.set(project.category, (categoryCounts.get(project.category) ?? 0) + 1);
+    }
+
+    return [
+      { label: "All Work", count: projects.length, category: "all", icon: "all" },
+      ...[...categoryCounts.entries()]
+        .sort(([first], [second]) => first.localeCompare(second))
+        .map(([category, count]) => {
+          const normalized = category.toLowerCase();
+          const icon: FilterIconName = normalized.includes("concert")
+            ? "music"
+            : normalized.includes("projection") || normalized.includes("mapping")
+              ? "screen"
+              : normalized.includes("technical")
+                ? "gear"
+                : "layers";
+          return { label: category, count, category, icon };
+        })
+    ];
+  }, [projects]);
   const visible =
     filter === "all"
       ? projects
@@ -67,13 +85,17 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
         {visible.map((project) => (
           <article key={project.id} className="group relative h-[225px] overflow-hidden rounded-[15px]">
             <Link href={`/work/${project.slug}`} className="relative block h-full" aria-label={`View ${project.title}`}>
-              <Image
-                src={project.cover_url}
-                alt={`${project.title} — ${project.display_category ?? project.category}`}
-                fill
-                sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 534px"
-                className="object-cover"
-              />
+              {project.cover_url ? (
+                <Image
+                  src={project.cover_url}
+                  alt={`${project.title} — ${project.display_category ?? project.category}`}
+                  fill
+                  sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 534px"
+                  className="object-cover"
+                />
+              ) : (
+                <span className="absolute inset-0 bg-slate-200" aria-hidden="true" />
+              )}
               <div className="absolute inset-x-0 bottom-0 h-[105px] bg-gradient-to-t from-navy/90 to-transparent" />
               <div className="absolute bottom-[18px] left-[20px] right-[70px] z-10 text-white">
                 <h2 className="text-[21px] font-semibold leading-[1.1]">{project.title}</h2>
@@ -83,7 +105,7 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
                   </span>
                   <span>{project.display_category ?? project.category}</span>
                   <span aria-hidden="true" className="h-[12px] w-px bg-white/55" />
-                  <span>{project.services}</span>
+                  {project.services && <span>{project.services}</span>}
                 </div>
               </div>
               <span
@@ -95,6 +117,11 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
             </Link>
           </article>
         ))}
+        {visible.length === 0 && (
+          <p className="col-span-full rounded-[14px] border border-border bg-white px-5 py-8 text-center text-secondary">
+            No published projects are available yet.
+          </p>
+        )}
       </section>
     </>
   );

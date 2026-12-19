@@ -10,9 +10,7 @@ export async function Footer() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/vam-logo-black.svg" alt="VAM" className="h-8 w-auto" />
         </Link>
-        <p className="text-sm text-secondary">
-          {settings.footer_text}
-        </p>
+        {settings.footer_text && <p className="text-sm text-secondary">{settings.footer_text}</p>}
         <Link href="/contact" className="text-sm font-semibold text-blue">
           Start a project →
         </Link>

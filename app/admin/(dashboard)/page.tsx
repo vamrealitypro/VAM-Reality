@@ -1,32 +1,56 @@
-import { AdminDashboardContent } from "@/components/AdminDashboardContent";
-import { sampleProjects } from "@/lib/data";
+import { AdminDashboardContent, type AdminDashboardProject } from "@/components/AdminDashboardContent";
 import { createClient } from "@/lib/supabase/server";
-import type { Project } from "@/lib/types";
 
 export default async function AdminDashboard() {
-  let projects: Project[] = [];
-  let inquiryCount = 0;
-  let isDemoProjects = false;
-  let isDemoInquiries = false;
-
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
-    projects = sampleProjects;
-    inquiryCount = 92;
-    isDemoProjects = true;
-    isDemoInquiries = true;
-  } else {
-    const supabase = await createClient();
-    const [projectsResult, inquiriesResult] = await Promise.all([
-      supabase.from("projects").select("*").order("created_at", { ascending: false }),
-      supabase.from("inquiries").select("id", { count: "exact", head: true })
-    ]);
-    projects = (projectsResult.data as Project[] | null) ?? [];
-    inquiryCount = inquiriesResult.count ?? 0;
-    if (projectsResult.error || projects.length === 0) {
-      projects = sampleProjects;
-      isDemoProjects = true;
-    }
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return (
+      <AdminDashboardContent
+        projects={[]}
+        inquiryCount={0}
+        inquiryDates={[]}
+        asOf={new Date().toISOString()}
+        loadError="Supabase is not fully configured. Set the project URL and anon key to load live dashboard data."
+      />
+    );
   }
 
-  return <AdminDashboardContent projects={projects} inquiryCount={inquiryCount} isDemoProjects={isDemoProjects} isDemoInquiries={isDemoInquiries} />;
+  const supabase = await createClient();
+  const asOf = new Date();
+  const yearAgo = new Date(Date.UTC(asOf.getUTCFullYear(), asOf.getUTCMonth() - 11, 1));
+  const [projectsResult, inquiryCountResult, inquiryDatesResult] = await Promise.all([
+    supabase
+      .from("projects")
+      .select("id,title,slug,category,client,year,cover_url,status,updated_at,created_at")
+      .order("created_at", { ascending: false }),
+    supabase.from("inquiries").select("id", { count: "exact", head: true }),
+    supabase
+      .from("inquiries")
+      .select("created_at")
+      .gte("created_at", yearAgo.toISOString())
+      .order("created_at", { ascending: true })
+  ]);
+  const errors = [projectsResult.error, inquiryCountResult.error, inquiryDatesResult.error]
+    .filter((error) => error !== null)
+    .map((error) => error.message);
+
+  if (errors.length > 0) {
+    return (
+      <AdminDashboardContent
+        projects={[]}
+        inquiryCount={0}
+        inquiryDates={[]}
+        asOf={asOf.toISOString()}
+        loadError={`Unable to load live dashboard data: ${errors.join("; ")}`}
+      />
+    );
+  }
+
+  return (
+    <AdminDashboardContent
+      projects={(projectsResult.data ?? []) as AdminDashboardProject[]}
+      inquiryCount={inquiryCountResult.count ?? 0}
+      inquiryDates={(inquiryDatesResult.data ?? []).map((inquiry) => inquiry.created_at)}
+      asOf={asOf.toISOString()}
+    />
+  );
 }

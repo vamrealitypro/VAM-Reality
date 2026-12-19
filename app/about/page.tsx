@@ -3,38 +3,15 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { getSiteSettings } from "@/lib/site-settings";
 
-const stats = [
-  ["10+", "YEARS OF EXPERIENCE"],
-  ["500+", "PROJECTS DELIVERED"],
-  ["50+", "GLOBAL BRANDS"],
-  ["20+", "MARKETS"]
-] as const;
+type AboutFeature = {
+  title: string;
+  description: string | string[];
+  image: string;
+  alt: string;
+  icon: "layers" | "camera" | "rocket";
+};
 
-const aboutFeatures = [
-  {
-    title: "One Stop Shop",
-    description: ["A fully integrated partner — from", "creative design and content to", "production, technology and", "on-site execution."],
-    image: "/assets/project-3.jpg",
-    alt: "Blue immersive installation with illuminated frames",
-    icon: "layers"
-  },
-  {
-    title: "Remote Production",
-    description: ["Flexible, high-quality, and", "collaborative production from", "anywhere, connecting creative", "teams, talent and events in real time."],
-    image: "/assets/project-4.jpg",
-    alt: "Live event stage with lighting and audience",
-    icon: "camera"
-  },
-  {
-    title: "Leading Edge Projects",
-    description: ["Pushing the boundaries of", "immersive experiences with", "innovative technology, bold creative", "and flawless execution."],
-    image: "/assets/project-2.jpg",
-    alt: "Historic venue illuminated with blue projection mapping",
-    icon: "rocket"
-  }
-] as const;
-
-function FeatureIcon({ name }: { name: (typeof aboutFeatures)[number]["icon"] }) {
+function FeatureIcon({ name }: { name: AboutFeature["icon"] }) {
   if (name === "layers") {
     return <svg viewBox="0 0 24 24" aria-hidden="true" className="h-7 w-7 fill-none stroke-current" strokeWidth="1.7"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>;
   }
@@ -46,10 +23,8 @@ function FeatureIcon({ name }: { name: (typeof aboutFeatures)[number]["icon"] })
 
 export default async function AboutPage() {
   const settings = await getSiteSettings();
-  const stats = (settings.about_stats as unknown as [string,string][]).length ? settings.about_stats as unknown as [string,string][] : [
-    ["10+", "YEARS OF EXPERIENCE"],["500+", "PROJECTS DELIVERED"],["50+", "GLOBAL BRANDS"],["20+", "MARKETS"]
-  ];
-  const configuredFeatures = (settings.about_features as unknown as typeof aboutFeatures) ?? aboutFeatures;
+  const stats = Array.isArray(settings.about_stats) ? settings.about_stats as [string, string][] : [];
+  const configuredFeatures = Array.isArray(settings.about_features) ? settings.about_features as AboutFeature[] : [];
   return (
     <>
       <Header navigationLabels={settings.navigation_labels as Record<string, string>} />
@@ -67,7 +42,7 @@ export default async function AboutPage() {
           </div>
           <div
             className="about-intro-media relative min-h-[252px] overflow-hidden rounded-b-[16px] bg-cover bg-center md:rounded-r-[16px] md:rounded-bl-none"
-            style={{ backgroundImage: `url(${settings.about_image_url || "/assets/hero.jpg"})` }}
+            style={settings.about_image_url ? { backgroundImage: `url(${settings.about_image_url})` } : undefined}
             role="img"
             aria-label="Immersive blue event stage with LED screens and audience"
           />
@@ -91,7 +66,7 @@ export default async function AboutPage() {
             className="about-story-image"
             role="img"
             aria-label="Live event stage and production setup"
-            style={{ backgroundImage: "url(/assets/hero.jpg)" }}
+            style={settings.about_image_url ? { backgroundImage: `url(${settings.about_image_url})` } : undefined}
           />
         </section>
 
