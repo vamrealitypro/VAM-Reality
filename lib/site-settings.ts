@@ -49,14 +49,14 @@ export type SiteSettings = typeof defaultSiteSettings & Record<string, unknown>;
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
     console.error("Supabase is not configured; website settings are unavailable.");
-    return defaultSiteSettings;
+    throw new Error("Supabase is not configured for website settings.");
   }
 
   const supabase = createPublicClient();
   const { data, error } = await supabase.from("website_settings").select("*").eq("id", "website").maybeSingle();
   if (error) {
     console.error("Failed to load website settings from Supabase:", error.message);
-    return defaultSiteSettings;
+    throw new Error("Website settings could not be loaded.");
   }
   if (!data) return defaultSiteSettings;
 

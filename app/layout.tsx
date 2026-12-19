@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Montserrat } from "next/font/google";
 import { LiveContentSync } from "@/components/LiveContentSync";
+import { AppStartupLoader } from "@/components/AppStartupLoader";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className={montserrat.variable}>
+        <AppStartupLoader />
         {children}
         <LiveContentSync />
       </body>

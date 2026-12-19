@@ -16,16 +16,32 @@ export function MediaLibrary() {
   const [items, setItems] = useState<MediaItem[]>([]);
   const [search, setSearch] = useState("");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [cropFile, setCropFile] = useState<File | null>(null);
   const supabase = createClient();
 
   async function load() {
-    const { data } = await supabase.from("media").select("*").order("created_at", { ascending: false });
-    setItems((data as MediaItem[]) ?? []);
+    setLoading(true);
+    setLoadError(false);
+    try {
+      const { data, error } = await supabase.from("media").select("*").order("created_at", { ascending: false });
+      if (error) {
+        console.error("Failed to load media library:", error.message);
+        setLoadError(true);
+        return;
+      }
+      setItems((data as MediaItem[]) ?? []);
+    } catch (error) {
+      console.error("Failed to load media library:", error);
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
-    load();
+    void load();
   }, []);
 
   async function upload(file?: File) {
@@ -69,17 +85,29 @@ export function MediaLibrary() {
       </div>
       {message && <p className="mt-5 text-sm text-secondary">{message}</p>}
       <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search media..." className="mt-8 w-full rounded-lg border border-border bg-white px-4 py-3" />
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {visible.map((item) => (
-          <article key={item.id} className="rounded-[14px] border border-border bg-white p-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={item.public_url} alt={item.alt_text} className="h-40 w-full rounded-lg object-cover" />
-            <input defaultValue={item.alt_text} onBlur={(event) => supabase.from("media").update({ alt_text: event.target.value }).eq("id", item.id)} className="mt-3 w-full rounded-lg border border-border px-3 py-2 text-sm" />
-            <div className="mt-3 flex justify-between text-xs text-secondary"><span>{Math.ceil(item.size_bytes / 1024)} KB</span><button type="button" onClick={() => remove(item)} className="text-red-600">Delete</button></div>
-          </article>
-        ))}
-      </div>
-      {visible.length === 0 && <p className="mt-8 rounded-[14px] border border-border bg-white p-8 text-sm text-secondary">No media found.</p>}
+      {loading ? (
+        <p className="mt-6 text-sm text-secondary" role="status" aria-live="polite">Loading media…</p>
+      ) : loadError ? (
+        <section className="mt-6 rounded-[14px] border border-red-200 bg-white p-6" role="alert">
+          <h2 className="font-semibold">Media could not be loaded</h2>
+          <p className="mt-2 text-sm text-secondary">Check the connection and permissions, then retry.</p>
+          <button type="button" className="route-retry-button mt-4" onClick={() => void load()}>Retry loading media</button>
+        </section>
+      ) : (
+        <>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {visible.map((item) => (
+              <article key={item.id} className="rounded-[14px] border border-border bg-white p-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={item.public_url} alt={item.alt_text} className="h-40 w-full rounded-lg object-cover" />
+                <input defaultValue={item.alt_text} onBlur={(event) => supabase.from("media").update({ alt_text: event.target.value }).eq("id", item.id)} className="mt-3 w-full rounded-lg border border-border px-3 py-2 text-sm" />
+                <div className="mt-3 flex justify-between text-xs text-secondary"><span>{Math.ceil(item.size_bytes / 1024)} KB</span><button type="button" onClick={() => remove(item)} className="text-red-600">Delete</button></div>
+              </article>
+            ))}
+          </div>
+          {visible.length === 0 && <p className="mt-8 rounded-[14px] border border-border bg-white p-8 text-sm text-secondary">No media found.</p>}
+        </>
+      )}
     </div>
     </>
   );

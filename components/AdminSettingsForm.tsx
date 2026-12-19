@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { saveSettings } from "@/app/admin/actions";
 import { createClient } from "@/lib/supabase/client";
 import { ImageCropperModal } from "@/components/ImageCropperModal";
+import { RefreshRetryButton } from "@/components/RouteRecovery";
 
 type Settings = Record<string, unknown>;
 
@@ -76,7 +77,12 @@ function ImageField({ name, label, value, onChange }: { name: string; label: str
   );
 }
 
-export function AdminSettingsForm({ settings, status, statusType }: { settings: Settings; status: string; statusType: "none" | "success" | "error" }) {
+export function AdminSettingsForm({ settings, status, statusType, loadError = false }: {
+  settings: Settings;
+  status: string;
+  statusType: "none" | "success" | "error";
+  loadError?: boolean;
+}) {
   const social = (settings.social_links && typeof settings.social_links === "object" ? settings.social_links : {}) as Settings;
   const [values, setValues] = useState<Record<string, string>>(() => ({
     hero_image_url: text(settings, "hero_image_url"),
@@ -168,6 +174,7 @@ export function AdminSettingsForm({ settings, status, statusType }: { settings: 
         </header>
 
         {status && <div className={`admin-settings-status ${statusType}`} role="status">{status}</div>}
+        {loadError && <RefreshRetryButton label="Retry loading settings" />}
 
         <section className="admin-settings-card">
           <h2>Company Information</h2>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { DeleteProjectButton } from "@/components/DeleteProjectButton";
+import { RefreshRetryButton } from "@/components/RouteRecovery";
 
 export default async function ProjectsAdminPage() {
   const supabase = await createClient();
@@ -20,6 +21,7 @@ export default async function ProjectsAdminPage() {
         <section className="admin-projects-empty" role="alert">
           <h2>Projects could not be loaded</h2>
           <p>Check the database connection and permissions, then reload this page.</p>
+          <RefreshRetryButton label="Retry loading projects" />
         </section>
       ) : projects.length === 0 ? (
         <section className="admin-projects-empty" aria-labelledby="projects-empty-title">

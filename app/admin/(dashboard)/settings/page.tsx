@@ -29,6 +29,7 @@ export default async function SettingsPage({
       settings={settings}
       status={status}
       statusType={params.saved ? "success" : params.error || error ? "error" : "none"}
+      loadError={Boolean(error)}
     />
   );
 }

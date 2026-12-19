@@ -30,10 +30,20 @@ export function AdminServicesManager({ initialServices, initialError, notificati
   async function loadServices() {
     setLoading(true);
     setError(false);
-    const { data, error: loadError } = await supabase.from("services").select("*").order("created_at");
-    if (loadError) setError(true);
-    else setServices((data as Service[]) ?? []);
-    setLoading(false);
+    try {
+      const { data, error: loadError } = await supabase.from("services").select("*").order("created_at");
+      if (loadError) {
+        console.error("Failed to load admin services:", loadError.message);
+        setError(true);
+      } else {
+        setServices((data as Service[]) ?? []);
+      }
+    } catch (loadError) {
+      console.error("Failed to load admin services:", loadError);
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -68,7 +78,7 @@ export function AdminServicesManager({ initialServices, initialError, notificati
       </div>
 
       {loading ? (
-        <div className="admin-services-state">Loading services…</div>
+        <div className="admin-services-state" role="status" aria-live="polite">Loading services…</div>
       ) : error ? (
         <div className="admin-services-state">
           <h2>Services could not be loaded</h2>

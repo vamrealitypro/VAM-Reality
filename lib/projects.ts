@@ -4,7 +4,7 @@ import type { Project } from "@/lib/types";
 async function loadPublishedProjects(featuredOnly: boolean): Promise<Project[]> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
     console.error("Supabase is not configured; public projects cannot be loaded.");
-    return [];
+    throw new Error("Supabase is not configured for public projects.");
   }
 
   const supabase = createPublicClient();
@@ -17,7 +17,7 @@ async function loadPublishedProjects(featuredOnly: boolean): Promise<Project[]> 
   const { data, error } = await query;
   if (error) {
     console.error("Failed to load public projects from Supabase:", error.message);
-    return [];
+    throw new Error("Public projects could not be loaded.");
   }
   return (data as Project[]) ?? [];
 }
@@ -33,7 +33,7 @@ export async function getFeaturedProjects(): Promise<Project[]> {
 export async function getProjectBySlug(slug: string): Promise<Project | undefined> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
     console.error("Supabase is not configured; public project details cannot be loaded.");
-    return undefined;
+    throw new Error("Supabase is not configured for public project details.");
   }
 
   const supabase = createPublicClient();
@@ -45,7 +45,7 @@ export async function getProjectBySlug(slug: string): Promise<Project | undefine
     .maybeSingle();
   if (error) {
     console.error(`Failed to load public project "${slug}" from Supabase:`, error.message);
-    return undefined;
+    throw new Error("The requested project could not be loaded.");
   }
   return (data as Project | null) ?? undefined;
 }

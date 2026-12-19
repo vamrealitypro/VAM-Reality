@@ -1,9 +1,20 @@
 import { createClient } from "@/lib/supabase/server";
 import { updateInquiry } from "@/app/admin/actions";
+import { RefreshRetryButton } from "@/components/RouteRecovery";
 
 export default async function InquiriesPage() {
   const supabase = await createClient();
-  const { data } = await supabase.from("inquiries").select("*").order("created_at", { ascending: false });
+  const { data, error } = await supabase.from("inquiries").select("*").order("created_at", { ascending: false });
+  if (error) {
+    console.error("Failed to load admin inquiries:", error.message);
+    return (
+      <section className="rounded-[14px] border border-red-200 bg-white p-6" role="alert">
+        <h1 className="text-2xl font-semibold">Inquiries could not be loaded</h1>
+        <p className="mt-2 text-sm text-secondary">Check the database connection and permissions, then retry.</p>
+        <div className="mt-4"><RefreshRetryButton label="Retry loading inquiries" /></div>
+      </section>
+    );
+  }
   const inquiries = data ?? [];
   return (
     <div>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { RefreshRetryButton } from "@/components/RouteRecovery";
 import type { Project } from "@/lib/types";
 
 export type AdminDashboardProject = Pick<
@@ -223,6 +224,7 @@ export function AdminDashboardContent({ projects, inquiryCount, inquiryDates, as
         <section className="admin-panel admin-data-error" role="alert">
           <h2>Live dashboard data unavailable</h2>
           <p>{loadError}</p>
+          <RefreshRetryButton label="Retry loading dashboard" />
         </section>
       ) : (
         <>

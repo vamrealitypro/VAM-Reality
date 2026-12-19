@@ -4,7 +4,7 @@ import type { Service } from "@/lib/types";
 export async function getServices(): Promise<Service[]> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
     console.error("Supabase is not configured; public services cannot be loaded.");
-    return [];
+    throw new Error("Supabase is not configured for public services.");
   }
 
   const supabase = createPublicClient();
@@ -15,7 +15,7 @@ export async function getServices(): Promise<Service[]> {
 
   if (error) {
     console.error("Failed to load public services from Supabase:", error.message);
-    return [];
+    throw new Error("Public services could not be loaded.");
   }
 
   return (data as Service[]) ?? [];
