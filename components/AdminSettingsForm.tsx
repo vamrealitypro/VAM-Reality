@@ -88,6 +88,7 @@ export function AdminSettingsForm({ settings, status, statusType }: { settings: 
   const [jsonErrors, setJsonErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const previousStatusType = useRef(statusType);
 
   useEffect(() => {
     const handler = (event: BeforeUnloadEvent) => {
@@ -99,6 +100,23 @@ export function AdminSettingsForm({ settings, status, statusType }: { settings: 
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
   }, []);
+
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const justSaved = previousStatusType.current !== statusType && statusType === "success";
+    previousStatusType.current = statusType;
+    if (justSaved) form.dataset.dirty = "false";
+    if (form.dataset.dirty === "true") return;
+    form.reset();
+    setValues({
+      hero_image_url: text(settings, "hero_image_url"),
+      work_image_url: text(settings, "work_image_url"),
+      services_image_url: text(settings, "services_image_url"),
+      about_image_url: text(settings, "about_image_url"),
+      contact_image_url: text(settings, "contact_image_url")
+    });
+  }, [settings, statusType]);
 
   function markDirty() {
     if (formRef.current) formRef.current.dataset.dirty = "true";

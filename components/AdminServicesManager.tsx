@@ -40,6 +40,11 @@ export function AdminServicesManager({ initialServices, initialError, notificati
     if (initialError) void loadServices();
   }, []);
 
+  useEffect(() => {
+    setServices(initialServices);
+    setError(initialError ?? false);
+  }, [initialServices, initialError]);
+
   async function uploadImage(file?: File) {
     if (!file) return "";
     setUploading(true);
