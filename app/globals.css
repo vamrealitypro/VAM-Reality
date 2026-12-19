@@ -768,6 +768,8 @@ button, input, textarea, select {
 }
 
 .service-card {
+  display: flex;
+  flex-direction: column;
   min-height: 444px;
   height: auto;
   overflow: hidden;
@@ -778,6 +780,7 @@ button, input, textarea, select {
 }
 
 .service-card-image {
+  flex: 0 0 220px;
   height: 220px;
   background-position: center;
   background-size: cover;
@@ -789,6 +792,7 @@ button, input, textarea, select {
 
 .service-card-content {
   position: relative;
+  flex: 1;
   min-height: 224px;
   height: auto;
   padding: 24px 24px 70px;
