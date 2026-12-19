@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 type StartupState = "starting" | "ready" | "offline" | "timeout";
 
@@ -8,64 +8,60 @@ export function AppStartupLoader() {
   const [startupState, setStartupState] = useState<StartupState>("starting");
   const [offline, setOffline] = useState(false);
   const [appReady, setAppReady] = useState(false);
-  const [introComplete, setIntroComplete] = useState(false);
-  const [animateSplash, setAnimateSplash] = useState(false);
-  const standaloneRef = useRef(false);
 
   useEffect(() => {
-    const iosNavigator = navigator as Navigator & { standalone?: boolean };
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      window.matchMedia("(display-mode: fullscreen)").matches ||
-      iosNavigator.standalone === true;
-    standaloneRef.current = standalone;
-    if (standalone) document.documentElement.dataset.pwa = "true";
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let timeout = 0;
     let frame = 0;
+    const handleLoad = () => {
+      window.clearTimeout(timeout);
+      frame = window.requestAnimationFrame(() => setAppReady(true));
+    };
 
     const handleOffline = () => {
       setOffline(true);
-      if (standaloneRef.current) setStartupState("offline");
+      window.clearTimeout(timeout);
+      setStartupState((current) =>
+        current === "starting" || current === "timeout" ? "offline" : current
+      );
     };
     const handleOnline = () => {
       setOffline(false);
-      setStartupState((current) => current === "offline" || current === "timeout" ? "ready" : current);
+      window.clearTimeout(timeout);
+      setAppReady(true);
+      setStartupState((current) =>
+        current === "offline" || current === "timeout" ? "ready" : current
+      );
     };
 
+    window.addEventListener("load", handleLoad, { once: true });
     window.addEventListener("offline", handleOffline);
     window.addEventListener("online", handleOnline);
     setOffline(!navigator.onLine);
 
-    if (!navigator.onLine && standalone) {
+    if (!navigator.onLine) {
       setStartupState("offline");
-      setIntroComplete(true);
+      setAppReady(true);
     } else {
-      if (standalone && !reducedMotion) {
-        setAnimateSplash(true);
-        timeout = window.setTimeout(() => {
-          setStartupState((current) => current === "starting" ? "timeout" : current);
-        }, 10000);
-      } else {
-        setIntroComplete(true);
-      }
-      frame = window.requestAnimationFrame(() => setAppReady(true));
+      timeout = window.setTimeout(() => {
+        setStartupState((current) => current === "starting" ? "timeout" : current);
+      }, 10000);
+      if (document.readyState === "complete") handleLoad();
     }
 
     return () => {
       window.clearTimeout(timeout);
       window.cancelAnimationFrame(frame);
+      window.removeEventListener("load", handleLoad);
       window.removeEventListener("offline", handleOffline);
       window.removeEventListener("online", handleOnline);
     };
   }, []);
 
   useEffect(() => {
-    if (startupState === "starting" && appReady && introComplete) {
+    if (appReady && (startupState === "starting" || startupState === "timeout")) {
       setStartupState("ready");
     }
-  }, [appReady, introComplete, startupState]);
+  }, [appReady, startupState]);
 
   function retry() {
     if (!navigator.onLine) {
@@ -83,14 +79,9 @@ export function AppStartupLoader() {
         <section
           className="pwa-startup-screen"
           data-state={startupState}
-          data-animate={animateSplash && startupState === "starting" ? "true" : undefined}
+          data-animate={startupState === "starting" ? "true" : undefined}
           aria-busy={startupState === "starting"}
           aria-label="VAM startup"
-          onAnimationEnd={(event) => {
-            if (event.target === event.currentTarget && event.animationName === "vam-startup-background") {
-              setIntroComplete(true);
-            }
-          }}
         >
           <div className="pwa-startup-brand" aria-hidden="true">
             <span className="pwa-startup-mark" />

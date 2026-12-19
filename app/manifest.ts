@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     background_color: "#000000",
-    theme_color: "#000000",
+    theme_color: "#142d5c",
     icons: [
       {
         src: "/vam-app-icon-192.png",
