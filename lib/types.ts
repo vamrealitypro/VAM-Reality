@@ -1,3 +1,5 @@
+import type { ProjectImageFrames } from "@/lib/image-framing";
+
 export type ProjectCategory =
   | "Concerts"
   | "Concert"
@@ -23,6 +25,7 @@ export type Project = {
   description: string;
   cover_url: string;
   gallery_urls: string[];
+  image_frames?: ProjectImageFrames | null;
   video_url?: string | null;
   featured: boolean;
   status: "draft" | "published";

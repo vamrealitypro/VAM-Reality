@@ -3,27 +3,48 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { ImageFrame } from "@/components/ImageFrame";
+import type { ProjectImageFrame, ProjectImageFrames } from "@/lib/image-framing";
 
 type ProjectMediaProps = {
   projectTitle: string;
   coverUrl: string;
   galleryUrls: string[];
+  imageFrames?: ProjectImageFrames | null;
   overview: ReactNode;
 };
 
 type ProjectImage = {
   src: string;
   alt: string;
+  galleryIndex: number | null;
+  frame: ProjectImageFrame | null;
 };
 
-export function ProjectMedia({ projectTitle, coverUrl, galleryUrls, overview }: ProjectMediaProps) {
+export function ProjectMedia({
+  projectTitle,
+  coverUrl,
+  galleryUrls,
+  imageFrames,
+  overview
+}: ProjectMediaProps) {
   const images = useMemo<ProjectImage[]>(() => [
-    ...(coverUrl ? [{ src: coverUrl, alt: `${projectTitle} project cover` }] : []),
+    ...(coverUrl ? [{
+      src: coverUrl,
+      alt: `${projectTitle} project cover`,
+      galleryIndex: null,
+      frame: imageFrames?.cover ?? null
+    }] : []),
     ...galleryUrls
-      .filter((url) => Boolean(url?.trim()))
-      .map((url, index) => ({ src: url, alt: `${projectTitle} gallery image ${index + 1}` }))
-  ], [coverUrl, galleryUrls, projectTitle]);
-  const galleryStartIndex = coverUrl ? 1 : 0;
+      .map((url, index) => ({
+        src: url,
+        alt: `${projectTitle} gallery image ${index + 1}`,
+        galleryIndex: index,
+        frame: imageFrames?.gallery?.[index] ?? null
+      }))
+      .filter((image) => Boolean(image.src?.trim()))
+  ], [coverUrl, galleryUrls, imageFrames, projectTitle]);
+  const coverFrame = imageFrames?.cover;
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [failedImages, setFailedImages] = useState<Set<number>>(() => new Set());
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -77,7 +98,7 @@ export function ProjectMedia({ projectTitle, coverUrl, galleryUrls, overview }: 
 
   const visibleGalleryImages = images
     .map((image, index) => ({ image, index }))
-    .filter(({ index }) => index >= galleryStartIndex && !failedImages.has(index));
+    .filter(({ image, index }) => image.galleryIndex !== null && !failedImages.has(index));
   const galleryGridClassName = visibleGalleryImages.length === 1
     ? "grid-cols-1 justify-items-center"
     : visibleGalleryImages.length === 2
@@ -90,7 +111,10 @@ export function ProjectMedia({ projectTitle, coverUrl, galleryUrls, overview }: 
   return (
     <>
       <div className="grid items-start gap-5 lg:items-stretch lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
-        <figure className="relative m-0 min-h-[230px] w-full min-w-0 overflow-hidden rounded-[15px] border border-border bg-white shadow-[0_4px_18px_rgba(11,19,32,0.06)] [aspect-ratio:16/10] lg:min-h-0 lg:[aspect-ratio:2.8/1]">
+        <figure
+          className={`relative m-0 w-full min-w-0 overflow-hidden rounded-[15px] border border-border bg-white shadow-[0_4px_18px_rgba(11,19,32,0.06)] ${coverFrame ? "" : "min-h-[230px] [aspect-ratio:16/10] lg:min-h-0 lg:[aspect-ratio:2.8/1]"}`}
+          style={coverFrame ? { aspectRatio: String(coverFrame.aspectRatio) } : undefined}
+        >
           {coverUrl && !failedImages.has(0) ? (
             <button
               type="button"
@@ -98,14 +122,14 @@ export function ProjectMedia({ projectTitle, coverUrl, galleryUrls, overview }: 
               onClick={() => setActiveIndex(0)}
               aria-label={`View ${projectTitle} cover image`}
             >
-              <Image
+              <ImageFrame
                 src={coverUrl}
                 alt={`${projectTitle} project cover`}
-                fill
-                priority
-                unoptimized
+                frame={imageFrames?.cover}
+                fallbackObjectPosition="top"
+                className="absolute inset-0"
                 sizes="(max-width: 1023px) 100vw, 66vw"
-                className="object-cover object-top"
+                preload
                 onError={() => markImageFailed(0)}
               />
             </button>
@@ -126,21 +150,24 @@ export function ProjectMedia({ projectTitle, coverUrl, galleryUrls, overview }: 
           </h2>
           <div className={`grid gap-4 ${galleryGridClassName}`}>
             {visibleGalleryImages.map(({ image, index: imageIndex }) => {
+              const galleryIndex = image.galleryIndex ?? 0;
+              const frame = image.frame;
               return (
                 <button
                   key={`${image.src}-${imageIndex}`}
                   type="button"
-                  className={`relative block ${galleryImageClassName} aspect-[16/10] overflow-hidden rounded-[10px] bg-[#e8eef5] text-left focus-visible:outline-offset-4 lg:h-[215px] lg:aspect-auto`}
+                  className={`relative block ${galleryImageClassName} overflow-hidden rounded-[10px] bg-[#e8eef5] text-left focus-visible:outline-offset-4 ${frame ? "" : "aspect-[16/10] lg:h-[215px] lg:aspect-auto"}`}
+                  style={frame ? { aspectRatio: String(frame.aspectRatio) } : undefined}
                   onClick={() => setActiveIndex(imageIndex)}
                   aria-label={`View ${image.alt}`}
                 >
-                  <Image
+                  <ImageFrame
                     src={image.src}
                     alt={image.alt}
-                    fill
-                    unoptimized
+                    frame={frame}
+                    fallbackObjectPosition={galleryIndex === 0 ? "bottom" : "center"}
+                    className="absolute inset-0"
                     sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
-                    className={`object-cover ${imageIndex === galleryStartIndex ? "object-bottom" : "object-center"} transition duration-300 hover:scale-[1.02]`}
                     onError={() => markImageFailed(imageIndex)}
                   />
                 </button>

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { parseProjectImageFrames } from "@/lib/image-framing";
 import { createClient } from "@/lib/supabase/server";
 
 async function requireUser() {
@@ -30,6 +31,18 @@ export async function saveProject(formData: FormData) {
   const supabase = await requireUser();
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "draft");
+  const galleryUrls = String(formData.get("gallery_urls") ?? "")
+    .split("\n")
+    .map((url) => url.trim())
+    .filter(Boolean);
+  let submittedFrames: unknown;
+  try {
+    submittedFrames = JSON.parse(String(formData.get("image_frames") ?? ""));
+  } catch {
+    redirect(`/admin/projects/${id || "new"}?error=frames`);
+  }
+  const imageFrames = parseProjectImageFrames(submittedFrames, galleryUrls.length);
+  if (!imageFrames) redirect(`/admin/projects/${id || "new"}?error=frames`);
   const payload = {
     title: String(formData.get("title") ?? "").trim(),
     slug: String(formData.get("slug") ?? "").trim(),
@@ -38,10 +51,8 @@ export async function saveProject(formData: FormData) {
     year: Number(formData.get("year") ?? new Date().getFullYear()),
     description: String(formData.get("description") ?? "").trim(),
     cover_url: String(formData.get("cover_url") ?? "").trim(),
-    gallery_urls: String(formData.get("gallery_urls") ?? "")
-      .split("\n")
-      .map((url) => url.trim())
-      .filter(Boolean),
+    gallery_urls: galleryUrls,
+    image_frames: imageFrames,
     video_url: String(formData.get("video_url") ?? "").trim() || null,
     featured: formData.get("featured") === "on",
     status,
@@ -57,12 +68,68 @@ export async function saveProject(formData: FormData) {
     ? supabase.from("projects").update(payload).eq("id", id)
     : supabase.from("projects").insert(payload);
   const { error } = await query;
-  if (error) redirect(`/admin/projects/${id || "new"}?error=save`);
+  if (error) {
+    console.error("Failed to save project:", { code: error.code, message: error.message });
+    if (error.code === "PGRST204" || error.code === "42703") {
+      redirect(`/admin/projects/${id || "new"}?error=schema`);
+    }
+    if (error.code === "42501") redirect(`/admin/projects/${id || "new"}?error=permission`);
+    redirect(`/admin/projects/${id || "new"}?error=save`);
+  }
   revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/work");
   revalidatePath(`/work/${payload.slug}`);
   redirect(`/admin/projects?saved=${status}`);
+}
+
+export async function saveProjectImageFrames(
+  projectId: string,
+  coverUrl: string,
+  galleryUrls: string[],
+  submittedFrames: unknown
+): Promise<{ error?: string }> {
+  const supabase = await requireUser();
+  if (
+    typeof projectId !== "string" ||
+    !projectId ||
+    typeof coverUrl !== "string" ||
+    !Array.isArray(galleryUrls) ||
+    !galleryUrls.every((url) => typeof url === "string")
+  ) {
+    return { error: "Project image settings are invalid. Reopen the frame editor and try again." };
+  }
+  const imageFrames = parseProjectImageFrames(submittedFrames, galleryUrls.length);
+  if (!imageFrames) {
+    return { error: "Project image settings are invalid. Reopen the frame editor and try again." };
+  }
+
+  const { data, error } = await supabase
+    .from("projects")
+    .update({
+      cover_url: coverUrl,
+      gallery_urls: galleryUrls,
+      image_frames: imageFrames
+    })
+    .eq("id", projectId)
+    .select("slug")
+    .maybeSingle();
+
+  if (error) {
+    console.error("Failed to save project image frames:", { code: error.code, message: error.message });
+    return {
+      error: error.code === "PGRST204" || error.code === "42703"
+        ? "Project image-frame support is missing in Supabase. Apply migration 005_project_image_frames.sql and retry."
+        : "Project image settings could not be saved. Please try again."
+    };
+  }
+  if (!data) return { error: "The project could not be found. Refresh the page and try again." };
+
+  revalidatePath("/");
+  revalidatePath("/work");
+  revalidatePath(`/work/${data.slug}`);
+  revalidatePath(`/admin/projects/${projectId}`);
+  return {};
 }
 
 export async function deleteProject(formData: FormData) {

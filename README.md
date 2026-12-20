@@ -8,7 +8,7 @@ Premium Next.js, TypeScript, Tailwind CSS and Supabase website with a protected 
 2. Run `npm install`.
 3. Copy `.env.example` to `.env.local`.
 4. Add your Supabase URL and anon key.
-5. Apply `supabase/migrations/001_initial.sql`, `002_seed.sql`, `003_site_content.sql`, and `004_live_content_updates.sql` in order in the Supabase SQL editor.
+5. Apply `supabase/migrations/001_initial.sql`, `002_seed.sql`, `003_site_content.sql`, `004_live_content_updates.sql`, and `005_project_image_frames.sql` in order in the Supabase SQL editor.
 6. In Supabase Realtime settings, disable public access so the private content-sync channel uses its RLS policy.
 7. Create an administrator account in Supabase Auth.
 8. Set that user's profile role to `admin`:
@@ -33,6 +33,7 @@ The migrations create:
 - `media` storage bucket and storage policies.
 - Automatic user profile creation.
 - Live content-change broadcasts for projects, services and website settings. The broadcast contains no row data.
+- Normalized cover and gallery frame metadata for responsive project-image crops. Apply migration `005_project_image_frames.sql` before editing or saving project crops.
 
 Keep `SUPABASE_SERVICE_ROLE_KEY` server-only. The application uses the anon key plus authenticated user sessions for admin operations.
 

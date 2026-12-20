@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { ImageFrame } from "@/components/ImageFrame";
 import type { Project } from "@/lib/types";
 
 type FilterIconName = "all" | "music" | "layers" | "screen" | "gear";
@@ -83,15 +83,21 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
         className="work-container mt-[21px] grid grid-cols-1 gap-[16px] pb-[32px] md:grid-cols-2 xl:grid-cols-3"
       >
         {visible.map((project) => (
-          <article key={project.id} className="group relative h-[225px] overflow-hidden rounded-[15px]">
+          <article
+            key={project.id}
+            className={`group relative overflow-hidden rounded-[15px] ${project.image_frames?.cover ? "" : "h-[225px]"}`}
+            style={project.image_frames?.cover
+              ? { aspectRatio: String(project.image_frames.cover.aspectRatio) }
+              : undefined}
+          >
             <Link href={`/work/${encodeURIComponent(project.slug)}`} className="relative block h-full" aria-label={`View ${project.title}`}>
               {project.cover_url ? (
-                <Image
+                <ImageFrame
                   src={project.cover_url}
                   alt={`${project.title} — ${project.display_category ?? project.category}`}
-                  fill
+                  frame={project.image_frames?.cover}
+                  className="absolute inset-0"
                   sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 534px"
-                  className="object-cover"
                 />
               ) : (
                 <span className="absolute inset-0 bg-slate-200" aria-hidden="true" />

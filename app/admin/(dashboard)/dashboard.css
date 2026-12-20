@@ -1337,10 +1337,13 @@
 }
 
 .admin-project-cover-preview {
-  height: 190px;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2.8 / 1;
+  overflow: hidden;
   border: 1px solid #edf0f5;
   border-radius: 11px;
-  background: #edf1f6 center / cover no-repeat;
+  background: #edf1f6;
 }
 
 .admin-project-cover-empty {
@@ -1363,12 +1366,6 @@
   background: #f7fbff;
   color: #0875d1;
   padding: 10px 14px;
-  cursor: pointer;
-}
-
-.admin-project-dropzone input,
-.admin-project-gallery-add input {
-  display: none;
 }
 
 .admin-project-dropzone > span {
@@ -1393,40 +1390,106 @@
   font-size: 9px;
 }
 
+.admin-project-image-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.admin-project-image-actions > button,
+.admin-project-upload-button {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dfe6ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #344258;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-project-image-actions > button:hover,
+.admin-project-upload-button:hover {
+  border-color: #0875d1;
+  color: #0875d1;
+}
+
+.admin-project-image-actions button:disabled,
+.admin-project-upload-button:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.admin-project-upload-button input,
+.admin-project-gallery-add input {
+  display: none;
+}
+
 .admin-project-gallery-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 10px;
 }
 
 .admin-project-gallery-item {
-  position: relative;
-  height: 82px;
-  overflow: hidden;
+  min-width: 0;
+  border: 1px solid #edf0f5;
   border-radius: 9px;
+  background: #fff;
 }
 
-.admin-project-gallery-item > div {
+.admin-project-gallery-thumbnail {
+  position: relative;
   width: 100%;
-  height: 100%;
-  background: #edf1f6 center / cover no-repeat;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 8px 8px 0 0;
+  background: #edf1f6;
 }
 
-.admin-project-gallery-item button {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 22px;
-  height: 22px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(20,36,58,.78);
-  color: #fff;
-  line-height: 1;
+.admin-project-gallery-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 7px;
+}
+
+.admin-project-gallery-item-actions button,
+.admin-project-gallery-item-actions .admin-project-upload-button {
+  min-height: 30px;
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dfe6ef;
+  border-radius: 7px;
+  background: #fff;
+  color: #344258;
+  padding: 0 7px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-project-gallery-item-actions button:hover,
+.admin-project-gallery-item-actions .admin-project-upload-button:hover {
+  border-color: #0875d1;
+  color: #0875d1;
+}
+
+.admin-project-gallery-item-actions button:disabled,
+.admin-project-gallery-item-actions .admin-project-upload-button:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: .55;
 }
 
 .admin-project-gallery-add {
-  height: 82px;
+  min-height: 110px;
   display: grid;
   place-items: center;
   align-content: center;
@@ -1446,6 +1509,270 @@
 .admin-project-gallery-add small {
   font-size: 9px;
   font-weight: 700;
+}
+
+.admin-project-upload-error,
+.admin-project-frame-warning {
+  margin: 0 0 14px;
+  border: 1px solid #f1c7c7;
+  border-radius: 9px;
+  background: #fff5f5;
+  color: #a52e2e;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
+.admin-project-frame-warning {
+  border-color: #f0dfab;
+  background: #fffaf0;
+  color: #785d18;
+}
+
+.admin-image-frame-editor {
+  min-width: 0;
+  margin-top: 16px;
+  border: 1px solid #dce7f1;
+  border-radius: 11px;
+  background: #f8fbff;
+  padding: 14px;
+}
+
+.admin-image-frame-editor-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.admin-image-frame-editor-heading > div {
+  display: grid;
+  gap: 4px;
+}
+
+.admin-image-frame-editor-heading strong {
+  color: #14243a;
+  font-size: 13px;
+}
+
+.admin-image-frame-editor-heading span,
+.admin-image-frame-note,
+.admin-image-frame-save-note {
+  color: #6b788b;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.admin-image-frame-editor-heading > button {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 1px solid #dfe6ef;
+  border-radius: 50%;
+  background: #fff;
+  color: #344258;
+  font-size: 18px;
+}
+
+.admin-image-frame-preset {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 9px;
+  color: #344258;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.admin-image-frame-preset select {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid #dfe6ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #14243a;
+  padding: 0 10px;
+  font: inherit;
+}
+
+.admin-image-frame-preview {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 2px solid #0875d1;
+  border-radius: 9px;
+  background: #e8eef5;
+  cursor: grab;
+  touch-action: none;
+}
+
+.admin-image-frame-preview:active {
+  cursor: grabbing;
+}
+
+.admin-image-frame-preview.is-loading {
+  display: grid;
+  place-items: center;
+  min-height: 130px;
+}
+
+.admin-image-frame-preview > p {
+  color: #6b788b;
+  font-size: 11px;
+}
+
+.admin-image-frame-foreground {
+  transition: left 90ms ease-out, top 90ms ease-out, width 90ms ease-out;
+  will-change: left, top, width;
+}
+
+.admin-image-frame-controls {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.admin-image-frame-zoom {
+  display: grid;
+  grid-template-columns: auto 30px minmax(50px, 1fr) 30px auto;
+  align-items: center;
+  gap: 8px;
+  color: #344258;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.admin-image-frame-zoom > button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #dfe6ef;
+  border-radius: 7px;
+  background: #fff;
+  color: #0875d1;
+  font-size: 17px;
+}
+
+.admin-image-frame-zoom > button:disabled {
+  color: #aab4c1;
+}
+
+.admin-image-frame-zoom input {
+  width: 100%;
+  accent-color: #0875d1;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.admin-image-frame-zoom output {
+  min-width: 38px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-image-frame-fit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.admin-image-frame-fit-actions button {
+  min-height: 32px;
+  border: 1px solid #dfe6ef;
+  border-radius: 7px;
+  background: #fff;
+  color: #344258;
+  padding: 0 10px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.admin-image-frame-fit-actions button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.admin-image-frame-background {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.admin-image-frame-background label {
+  display: grid;
+  flex: 1 1 130px;
+  gap: 5px;
+  color: #344258;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.admin-image-frame-background select,
+.admin-image-frame-background input {
+  width: 100%;
+  min-height: 34px;
+  border: 1px solid #dfe6ef;
+  border-radius: 7px;
+  background: #fff;
+  color: #14243a;
+  padding: 0 8px;
+  font: inherit;
+}
+
+.admin-image-frame-background input[type="color"] {
+  padding: 3px;
+}
+
+.admin-image-frame-note,
+.admin-image-frame-save-note {
+  margin: 0;
+}
+
+.admin-image-frame-error {
+  margin: 0;
+  color: #a52e2e;
+  font-size: 11px;
+}
+
+.admin-image-frame-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.admin-image-frame-actions button {
+  min-height: 34px;
+  border: 1px solid #dfe6ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #344258;
+  padding: 0 11px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.admin-image-frame-actions button.primary {
+  border-color: #0875d1;
+  background: #0875d1;
+  color: #fff;
+}
+
+.admin-image-frame-actions button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.admin-image-frame-save-note {
+  text-align: right;
+}
+
+.admin-project-dropzone:focus-within,
+.admin-project-upload-button:focus-within,
+.admin-project-gallery-item-actions button:focus-visible,
+.admin-image-frame-editor button:focus-visible,
+.admin-image-frame-editor select:focus-visible,
+.admin-image-frame-editor input:focus-visible {
+  outline: 2px solid #0875d1;
+  outline-offset: 2px;
 }
 
 @media (max-width: 1100px) {

@@ -89,6 +89,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             projectTitle={project.title}
             coverUrl={project.cover_url}
             galleryUrls={project.gallery_urls}
+            imageFrames={project.image_frames}
             overview={
               <aside className="min-w-0 rounded-[15px] border border-border bg-white p-6 shadow-[0_4px_18px_rgba(11,19,32,0.06)] md:p-8 lg:flex lg:flex-col">
                 <h2 className="text-[23px] font-semibold tracking-[-0.025em] text-navy">
