@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import type { SyntheticEvent } from "react";
 import {
   DEFAULT_FRAME_BACKGROUND,
@@ -33,15 +34,31 @@ export function ImageFrame({
   onError,
   onDimensionsLoad
 }: Props) {
+  const [unoptimizedFallbackSrc, setUnoptimizedFallbackSrc] = useState<string | null>(null);
+  const isSupabaseStorageImage =
+    /^https:\/\/[^/]+\.supabase\.co\/storage\/v1\/object\/public\//i.test(src);
+  const unoptimized =
+    src.startsWith("blob:") ||
+    unoptimizedFallbackSrc === src ||
+    (process.env.NODE_ENV !== "production" && isSupabaseStorageImage);
   const cropStyle = frame ? getCropImageStyle(frame) : undefined;
+
+  function handleImageError() {
+    if (!unoptimized && /^https?:\/\//i.test(src)) {
+      setUnoptimizedFallbackSrc(src);
+      return;
+    }
+    onError?.();
+  }
+
   const imageProps = {
     src,
     alt,
     sizes,
     quality: 75,
     preload,
-    unoptimized: src.startsWith("blob:"),
-    onError,
+    unoptimized,
+    onError: handleImageError,
     onLoad: (event: SyntheticEvent<HTMLImageElement>) => {
       onDimensionsLoad?.(
         event.currentTarget.naturalWidth,
@@ -65,7 +82,8 @@ export function ImageFrame({
           fill
           sizes={sizes}
           quality={75}
-          unoptimized={src.startsWith("blob:")}
+          unoptimized={unoptimized}
+          onError={handleImageError}
           className="absolute inset-0 h-full w-full scale-110 object-cover blur-[24px]"
           aria-hidden="true"
         />
