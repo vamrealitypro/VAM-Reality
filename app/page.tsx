@@ -3,6 +3,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProjectCard } from "@/components/ProjectCard";
 import { ServiceIcon } from "@/components/ServiceIcon";
+import { ContentImage } from "@/components/ContentImage";
 import { connection } from "next/server";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getFeaturedProjects } from "@/lib/projects";
@@ -15,11 +16,14 @@ export default async function HomePage() {
     getFeaturedProjects(),
     getServices()
   ]);
+  const heroImageFrame = settings.content_image_frames.hero_image_url;
   return (
     <>
       <Header navigationLabels={settings.navigation_labels as Record<string, string>} />
       <main className="pt-[20px]">
-        <section className="container home-hero grid min-h-[369px] grid-cols-1 md:grid-cols-[510px_1fr] md:gap-[29px]">
+        <section
+          className="container home-hero grid min-h-[369px] grid-cols-1 md:grid-cols-[510px_1fr] md:gap-[29px]"
+        >
           <div className="flex flex-col items-start px-[29px] pt-[32px]">
             <p className="hero-eyebrow mb-[20px] flex items-center gap-2 font-semibold uppercase tracking-[0.18em] text-navy">
               <span className="h-[2px] w-6 bg-blue" />
@@ -40,11 +44,12 @@ export default async function HomePage() {
               </Link>
             )}
           </div>
-          <div
-            className="min-h-[369px] rounded-b-[18px] bg-cover bg-center md:rounded-r-[18px] md:rounded-bl-none"
-            style={settings.hero_image_url ? { backgroundImage: `url(${settings.hero_image_url})` } : undefined}
-            role="img"
-            aria-label="Immersive concert production"
+          <ContentImage
+            src={settings.hero_image_url}
+            alt="Immersive concert production"
+            frame={heroImageFrame}
+            className="min-h-[369px] bg-cover bg-center md:rounded-r-[18px] md:rounded-bl-none"
+            sizes="(max-width: 767px) 100vw, 60vw"
           />
         </section>
 

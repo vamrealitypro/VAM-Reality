@@ -13,6 +13,8 @@ export type ProjectCategory =
   | "Immersive Experience"
   | "Full Technical Production";
 
+import type { ProjectImageFrame } from "@/lib/image-framing";
+
 export type Project = {
   id: string;
   title: string;
@@ -41,6 +43,7 @@ export type Service = {
   description: string;
   capabilities: string[];
   image_url: string;
+  image_frame: ProjectImageFrame | null;
 };
 
 export type Inquiry = {

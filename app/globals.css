@@ -577,8 +577,10 @@ button, input, textarea, select {
 .about-stats > div {
   display: flex;
   flex-direction: column;
+  align-items: center;
   padding: 0 12px;
   border-left: 1px solid var(--border);
+  text-align: center;
 }
 
 .about-stats > div:first-child {
@@ -617,9 +619,9 @@ button, input, textarea, select {
 
 .about-feature-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 230px;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 42%);
   gap: 12px;
-  height: 233px;
+  min-height: 233px;
   padding: 12px;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -667,9 +669,8 @@ button, input, textarea, select {
 }
 
 .about-feature-copy a {
-  position: absolute;
-  bottom: 4px;
-  left: 4px;
+  display: inline-flex;
+  margin-top: 12px;
   color: var(--blue);
   font-size: 15px;
   font-weight: 600;

@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { deleteService, saveService } from "@/app/admin/actions";
 import { ImageCropperModal } from "@/components/ImageCropperModal";
+import { ProjectImageFrameEditor } from "@/components/ProjectImageFrameEditor";
+import { ContentImage } from "@/components/ContentImage";
+import type { ProjectImageFrame } from "@/lib/image-framing";
 
 type Service = {
   id: string;
@@ -11,6 +14,7 @@ type Service = {
   description: string;
   capabilities: string[];
   image_url: string;
+  image_frame: ProjectImageFrame | null;
 };
 
 type Props = {
@@ -95,11 +99,12 @@ export function AdminServicesManager({ initialServices, initialError, notificati
         <div className="admin-services-grid">
           {services.map((service) => (
             <article className="admin-service-card" key={service.id}>
-              <div
+              <ContentImage
+                src={service.image_url}
+                alt={`${service.title} cover`}
+                frame={service.image_frame}
                 className={`admin-service-image${service.image_url ? "" : " empty"}`}
-                style={service.image_url ? { backgroundImage: `url(${service.image_url})` } : undefined}
-                role={service.image_url ? "img" : undefined}
-                aria-label={service.image_url ? `${service.title} cover` : undefined}
+                sizes="(max-width: 700px) 100vw, 35vw"
               />
               <div className="admin-service-card-body">
                 <h2>{service.title}</h2>
@@ -139,9 +144,11 @@ function ServiceEditor({ service, uploading, uploadImage, onClose }: {
   onClose: () => void;
 }) {
   const [imageUrl, setImageUrl] = useState(service?.image_url ?? "");
+  const [imageFrame, setImageFrame] = useState<ProjectImageFrame | null>(service?.image_frame ?? null);
   const [capabilities, setCapabilities] = useState<string[]>(service?.capabilities?.length ? service.capabilities : [""]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [cropFile, setCropFile] = useState<File | null>(null);
+  const [frameEditorOpen, setFrameEditorOpen] = useState(false);
 
   function validate(form: HTMLFormElement) {
     const data = new FormData(form);
@@ -164,7 +171,10 @@ function ServiceEditor({ service, uploading, uploadImage, onClose }: {
           setCropFile(null);
           void (async () => {
             const url = await uploadImage(file);
-            if (url) setImageUrl(url);
+            if (url) {
+              setImageUrl(url);
+              setImageFrame(null);
+            }
           })();
         }}
       />
@@ -177,6 +187,7 @@ function ServiceEditor({ service, uploading, uploadImage, onClose }: {
       >
         <input type="hidden" name="id" value={service?.id ?? ""} />
         <input type="hidden" name="image_url" value={imageUrl} />
+        <input type="hidden" name="image_frame" value={JSON.stringify(imageFrame)} />
         <input type="hidden" name="capabilities" value={capabilities.join("\n")} />
         <div className="admin-service-editor-heading">
           <div><p>Content</p><h2>{service ? "Edit Service" : "Add Service"}</h2></div>
@@ -200,19 +211,39 @@ function ServiceEditor({ service, uploading, uploadImage, onClose }: {
           </div>
           <div className="admin-service-image-editor">
             <span>Cover Image</span>
-            <div
-              className={`admin-service-image-preview${imageUrl ? "" : " empty"}`}
-              style={imageUrl ? { backgroundImage: `url(${imageUrl})` } : undefined}
-              role={imageUrl ? "img" : undefined}
-              aria-label={imageUrl ? "Service cover preview" : undefined}
-            >
-              {!imageUrl && <span>No cover image selected</span>}
-            </div>
+            {imageUrl ? (
+              <ContentImage
+                src={imageUrl}
+                alt="Service cover preview"
+                frame={imageFrame}
+                className="admin-service-image-preview"
+                sizes="400px"
+              />
+            ) : (
+              <div className="admin-service-image-preview empty">No cover image selected</div>
+            )}
+            <button type="button" className="admin-image-frame-open" disabled={!imageUrl} onClick={() => setFrameEditorOpen(true)}>
+              Adjust image frame
+            </button>
+            {frameEditorOpen && (
+              <ProjectImageFrameEditor
+                sourceUrl={imageUrl}
+                frame={imageFrame}
+                imageKind="content"
+                aspectRatio={1.6}
+                fallbackObjectPosition="center"
+                onSave={(frame) => {
+                  setImageFrame(frame);
+                  setFrameEditorOpen(false);
+                }}
+                onCancel={() => setFrameEditorOpen(false)}
+              />
+            )}
             <label className="admin-service-upload">
               <input type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) setCropFile(file); }} />
               {uploading ? "Uploading…" : "Replace Image"}
             </label>
-            <label className="admin-service-url"><span>Image URL (optional)</span><input value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} /></label>
+            <label className="admin-service-url"><span>Image URL (optional)</span><input value={imageUrl} onChange={(event) => { setImageUrl(event.target.value); setImageFrame(null); }} /></label>
           </div>
         </div>
         <div className="admin-service-editor-actions">

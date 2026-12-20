@@ -5,15 +5,19 @@ import { ServiceIcon } from "@/components/ServiceIcon";
 import { connection } from "next/server";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getServices } from "@/lib/services";
+import { ContentImage } from "@/components/ContentImage";
 
 export default async function ServicesPage() {
   await connection();
   const [settings, siteServices] = await Promise.all([getSiteSettings(), getServices()]);
+  const imageFrame = settings.content_image_frames.services_image_url;
   return (
     <>
       <Header navigationLabels={settings.navigation_labels as Record<string, string>} />
       <main className="pt-[20px]">
-        <section className="services-container services-hero grid min-h-[263px] md:grid-cols-[31.5%_68.5%]">
+        <section
+          className="services-container services-hero grid min-h-[263px] md:grid-cols-[31.5%_68.5%]"
+        >
           <div className="services-copy flex flex-col px-[40px] py-[24px]">
             <p className="hero-eyebrow mb-[12px] font-semibold uppercase tracking-[0.18em] text-secondary">{settings.services_eyebrow}</p>
             <h1 className="hero-title font-normal leading-[1.02] tracking-[-0.055em]">
@@ -24,11 +28,12 @@ export default async function ServicesPage() {
             </p>
             <span className="mt-auto block h-[5px] w-[72px] rounded-full bg-blue" />
           </div>
-          <div
-            className="services-intro-media relative min-h-[263px] overflow-hidden rounded-b-[16px] bg-cover bg-center md:rounded-r-[16px] md:rounded-bl-none"
-            style={settings.services_image_url ? { backgroundImage: `url(${settings.services_image_url})` } : undefined}
-            role="img"
-            aria-label="Blue-lit immersive event stage with LED screens"
+          <ContentImage
+            src={settings.services_image_url}
+            alt="Blue-lit immersive event stage with LED screens"
+            frame={imageFrame}
+            className="services-intro-media min-h-[263px] rounded-b-[16px] bg-cover bg-center md:rounded-r-[16px] md:rounded-bl-none"
+            sizes="(max-width: 767px) 100vw, 60vw"
           />
         </section>
 
@@ -44,11 +49,12 @@ export default async function ServicesPage() {
           <div className="services-grid">
             {siteServices.map((service) => (
               <article key={service.id} className="service-card">
-                <div
+                <ContentImage
+                  src={service.image_url}
+                  alt={`${service.title} cover`}
+                  frame={service.image_frame}
                   className={`service-card-image${service.image_url ? "" : " empty"}`}
-                  style={service.image_url ? { backgroundImage: `url(${service.image_url})` } : undefined}
-                  role={service.image_url ? "img" : undefined}
-                  aria-label={service.image_url ? `${service.title} cover` : undefined}
+                  sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 33vw"
                 />
                 <div className="service-card-content">
                   <div className="service-card-title">

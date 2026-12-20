@@ -4,16 +4,20 @@ import { WorkExplorer } from "@/components/WorkExplorer";
 import { connection } from "next/server";
 import { getPublishedProjects } from "@/lib/projects";
 import { getSiteSettings } from "@/lib/site-settings";
+import { ContentImage } from "@/components/ContentImage";
 
 export default async function WorkPage() {
   await connection();
   const projects = await getPublishedProjects();
   const settings = await getSiteSettings();
+  const imageFrame = settings.content_image_frames.work_image_url;
   return (
     <>
       <Header navigationLabels={settings.navigation_labels as Record<string, string>} />
       <main className="pt-[20px]">
-        <section className="work-container work-hero grid min-h-[252px] md:grid-cols-[31.5%_68.5%]">
+        <section
+          className="work-container work-hero grid min-h-[252px] md:grid-cols-[31.5%_68.5%]"
+        >
           <div className="work-copy flex flex-col px-[36px] py-[24px]">
             <p className="hero-eyebrow mb-[12px] font-semibold uppercase tracking-[0.18em] text-secondary">{settings.work_eyebrow}</p>
             <h1 className="hero-title font-normal leading-[0.98] tracking-[-0.055em]">
@@ -24,11 +28,12 @@ export default async function WorkPage() {
             </p>
             <span className="mt-auto block h-[5px] w-[72px] rounded-full bg-blue" />
           </div>
-          <div
-            className="work-intro-media relative min-h-[252px] overflow-hidden rounded-b-[16px] bg-cover bg-center md:rounded-r-[16px] md:rounded-bl-none"
-            style={settings.work_image_url ? { backgroundImage: `url(${settings.work_image_url})` } : undefined}
-            role="img"
-            aria-label="Immersive concert production"
+          <ContentImage
+            src={settings.work_image_url}
+            alt="Immersive concert production"
+            frame={imageFrame}
+            className="work-intro-media min-h-[252px] rounded-b-[16px] bg-cover bg-center md:rounded-r-[16px] md:rounded-bl-none"
+            sizes="(max-width: 767px) 100vw, 60vw"
           />
         </section>
         <WorkExplorer projects={projects} />

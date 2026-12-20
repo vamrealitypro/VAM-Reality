@@ -4,7 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { saveSettings } from "@/app/admin/actions";
 import { createClient } from "@/lib/supabase/client";
 import { ImageCropperModal } from "@/components/ImageCropperModal";
+import { ProjectImageFrameEditor } from "@/components/ProjectImageFrameEditor";
 import { RefreshRetryButton } from "@/components/RouteRecovery";
+import type { AboutFeature } from "@/lib/site-settings";
+import {
+  parseProjectImageFrame,
+  parseProjectImageFrameMap,
+  type ProjectImageFrame,
+  type ProjectImageFrameMap
+} from "@/lib/image-framing";
 
 type Settings = Record<string, unknown>;
 
@@ -24,23 +32,76 @@ function jsonText(settings: Settings, key: string, fallback: unknown) {
   }
 }
 
-function ImageField({ name, label, value, onChange }: { name: string; label: string; value: string; onChange: (value: string) => void }) {
+function readAboutStats(settings: Settings): [string, string][] {
+  const value = settings.about_stats;
+  if (!Array.isArray(value)) return [];
+  return value.map((stat): [string, string] => Array.isArray(stat)
+    ? [String(stat[0] ?? ""), String(stat[1] ?? "")]
+    : ["", ""]);
+}
+
+function readAboutFeatures(settings: Settings): AboutFeature[] {
+  const value = settings.about_features;
+  if (!Array.isArray(value)) return [];
+  return value.map((item): AboutFeature => {
+    const feature = item && typeof item === "object" ? item as Record<string, unknown> : {};
+    const description = feature.description;
+    const icon = feature.icon === "camera" || feature.icon === "rocket" ? feature.icon : "layers";
+    return {
+      title: String(feature.title ?? ""),
+      description: Array.isArray(description)
+        ? description.map(String).join("\n")
+        : String(description ?? ""),
+      image: String(feature.image ?? ""),
+      alt: String(feature.alt ?? ""),
+      icon,
+      image_frame: parseProjectImageFrame(feature.image_frame)
+    };
+  });
+}
+
+function ImageField({
+  name,
+  label,
+  value,
+  frame,
+  aspectRatio = 16 / 9,
+  onChange,
+  onFrameChange
+}: {
+  name: string;
+  label: string;
+  value: string;
+  frame: ProjectImageFrame | null;
+  aspectRatio?: number;
+  onChange: (value: string) => void;
+  onFrameChange: (frame: ProjectImageFrame | null) => void;
+}) {
   const supabase = createClient();
   const [broken, setBroken] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [cropFile, setCropFile] = useState<File | null>(null);
+  const [frameEditorOpen, setFrameEditorOpen] = useState(false);
+  const [uploadError, setUploadError] = useState("");
 
   async function upload(file?: File) {
     if (!file) return;
     setUploading(true);
+    setUploadError("");
     const path = `settings/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "-")}`;
-    const { error } = await supabase.storage.from("media").upload(path, file);
-    if (!error) {
+    try {
+      const { error } = await supabase.storage.from("media").upload(path, file);
+      if (error) {
+        setUploadError(error.message);
+        return;
+      }
       const url = supabase.storage.from("media").getPublicUrl(path).data.publicUrl;
       onChange(url);
+      onFrameChange(null);
       setBroken(false);
+    } finally {
+      setUploading(false);
     }
-    setUploading(false);
   }
 
   return (
@@ -68,10 +129,28 @@ function ImageField({ name, label, value, onChange }: { name: string; label: str
           {!broken ? <img src={value} alt="" onError={() => setBroken(true)} /> : <span>Image unavailable</span>}
         </div>
       )}
+        <button type="button" className="admin-image-frame-open" disabled={!value} onClick={() => setFrameEditorOpen(true)}>
+          Adjust image frame
+        </button>
+        {uploadError && <p className="admin-image-frame-error" role="alert">{uploadError}</p>}
       <label className="admin-settings-upload">
         <input type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) setCropFile(file); }} />
         {uploading ? "Uploading…" : "Upload image"}
       </label>
+        {frameEditorOpen && (
+          <ProjectImageFrameEditor
+            sourceUrl={value}
+            frame={frame}
+            imageKind="content"
+            aspectRatio={aspectRatio}
+            fallbackObjectPosition="center"
+            onSave={(nextFrame) => {
+              onFrameChange(nextFrame);
+              setFrameEditorOpen(false);
+            }}
+            onCancel={() => setFrameEditorOpen(false)}
+          />
+        )}
     </div>
     </>
   );
@@ -84,13 +163,19 @@ export function AdminSettingsForm({ settings, status, statusType, loadError = fa
   loadError?: boolean;
 }) {
   const social = (settings.social_links && typeof settings.social_links === "object" ? settings.social_links : {}) as Settings;
+  const [contentImageFrames, setContentImageFrames] = useState<ProjectImageFrameMap>(
+    () => parseProjectImageFrameMap(settings.content_image_frames) ?? {}
+  );
   const [values, setValues] = useState<Record<string, string>>(() => ({
     hero_image_url: text(settings, "hero_image_url"),
     work_image_url: text(settings, "work_image_url"),
     services_image_url: text(settings, "services_image_url"),
     about_image_url: text(settings, "about_image_url"),
+    about_story_image_url: text(settings, "about_story_image_url") || text(settings, "about_image_url"),
     contact_image_url: text(settings, "contact_image_url")
   }));
+  const [aboutStats, setAboutStats] = useState<[string, string][]>(() => readAboutStats(settings));
+  const [aboutFeatures, setAboutFeatures] = useState<AboutFeature[]>(() => readAboutFeatures(settings));
   const [jsonErrors, setJsonErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -120,17 +205,32 @@ export function AdminSettingsForm({ settings, status, statusType, loadError = fa
       work_image_url: text(settings, "work_image_url"),
       services_image_url: text(settings, "services_image_url"),
       about_image_url: text(settings, "about_image_url"),
+      about_story_image_url: text(settings, "about_story_image_url") || text(settings, "about_image_url"),
       contact_image_url: text(settings, "contact_image_url")
     });
+    setAboutStats(readAboutStats(settings));
+    setAboutFeatures(readAboutFeatures(settings));
+    setContentImageFrames(parseProjectImageFrameMap(settings.content_image_frames) ?? {});
   }, [settings, statusType]);
 
   function markDirty() {
     if (formRef.current) formRef.current.dataset.dirty = "true";
   }
 
+  function updateAboutFeature(index: number, patch: Partial<AboutFeature>) {
+    setAboutFeatures((current) => current.map((feature, featureIndex) => (
+      featureIndex === index ? { ...feature, ...patch } : feature
+    )));
+  }
+
+  function updateImageFrame(name: string, frame: ProjectImageFrame | null) {
+    markDirty();
+    setContentImageFrames((current) => ({ ...current, [name]: frame }));
+  }
+
   function validateJson(form: HTMLFormElement) {
     const next: Record<string, string> = {};
-    for (const name of ["navigation_labels", "about_stats", "about_features"]) {
+    for (const name of ["navigation_labels"]) {
       const raw = String(new FormData(form).get(name) ?? "");
       if (!raw.trim()) {
         next[name] = `${name.replaceAll("_", " ")} cannot be empty.`;
@@ -164,6 +264,7 @@ export function AdminSettingsForm({ settings, status, statusType, loadError = fa
           else setSubmitting(true);
         }}
       >
+        <input type="hidden" name="content_image_frames" value={JSON.stringify(contentImageFrames)} />
         <header className="admin-settings-header">
           <div>
             <p>Admin</p>
@@ -195,7 +296,18 @@ export function AdminSettingsForm({ settings, status, statusType, loadError = fa
             <label><span>Hero CTA text</span><input name="hero_cta_text" defaultValue={text(settings, "hero_cta_text")} /></label>
             <label className="full"><span>Homepage headline</span><input name="hero_headline" defaultValue={text(settings, "hero_headline")} /></label>
             <label className="full"><span>Homepage description</span><textarea name="hero_description" rows={4} defaultValue={text(settings, "hero_description")} /></label>
-            <ImageField name="hero_image_url" label="Homepage hero image" value={values.hero_image_url} onChange={(value) => setValues((current) => ({ ...current, hero_image_url: value }))} />
+            <ImageField
+              name="hero_image_url"
+              label="Homepage hero image"
+              value={values.hero_image_url}
+              frame={contentImageFrames.hero_image_url ?? null}
+              aspectRatio={2.8}
+              onChange={(value) => {
+                setValues((current) => ({ ...current, hero_image_url: value }));
+                updateImageFrame("hero_image_url", null);
+              }}
+              onFrameChange={(frame) => updateImageFrame("hero_image_url", frame)}
+            />
             <label><span>Homepage CTA URL</span><input name="hero_cta_url" defaultValue={text(settings, "hero_cta_url")} /></label>
           </div>
         </section>
@@ -208,7 +320,18 @@ export function AdminSettingsForm({ settings, status, statusType, loadError = fa
                 <summary>{label}</summary>
                 <div className="admin-settings-grid">
                   <label><span>Eyebrow</span><input name={`${key}_eyebrow`} defaultValue={text(settings, `${key}_eyebrow`)} /></label>
-                  <ImageField name={`${key}_image_url`} label="Image" value={values[`${key}_image_url`] ?? ""} onChange={(value) => setValues((current) => ({ ...current, [`${key}_image_url`]: value }))} />
+                  <ImageField
+                    name={`${key}_image_url`}
+                    label={key === "about" ? "About hero image" : "Image"}
+                    value={values[`${key}_image_url`] ?? ""}
+                    frame={contentImageFrames[`${key}_image_url`] ?? null}
+                    aspectRatio={2.8}
+                    onChange={(value) => {
+                      setValues((current) => ({ ...current, [`${key}_image_url`]: value }));
+                      updateImageFrame(`${key}_image_url`, null);
+                    }}
+                    onFrameChange={(frame) => updateImageFrame(`${key}_image_url`, frame)}
+                  />
                   <label className="full"><span>Title</span><input name={`${key}_title`} defaultValue={text(settings, `${key}_title`)} /></label>
                   <label className="full"><span>Description</span><textarea name={`${key}_description`} rows={3} defaultValue={text(settings, `${key}_description`)} /></label>
                   {key === "services" && (
@@ -221,6 +344,118 @@ export function AdminSettingsForm({ settings, status, statusType, loadError = fa
                     <>
                       <label className="full"><span>About story title</span><input name="about_story_title" defaultValue={text(settings, "about_story_title")} /></label>
                       <label className="full"><span>About story body</span><textarea name="about_story_body" rows={5} defaultValue={text(settings, "about_story_body")} /></label>
+                      <ImageField
+                        name="about_story_image_url"
+                        label="Our Story image"
+                        value={values.about_story_image_url}
+                        frame={contentImageFrames.about_story_image_url ?? null}
+                        aspectRatio={2}
+                        onChange={(value) => {
+                          setValues((current) => ({ ...current, about_story_image_url: value }));
+                          updateImageFrame("about_story_image_url", null);
+                        }}
+                        onFrameChange={(frame) => updateImageFrame("about_story_image_url", frame)}
+                      />
+                      <div className="admin-settings-about-features full">
+                        <div>
+                          <h3>About page feature cards</h3>
+                          <p>Edit the cards displayed below the Our Story section.</p>
+                        </div>
+                        <input type="hidden" name="about_features" value={JSON.stringify(aboutFeatures)} />
+                        <div className="admin-settings-about-feature-grid">
+                          {aboutFeatures.map((feature, index) => (
+                            <div className="admin-settings-about-feature" key={`about-feature-${index}`}>
+                              <h4>Feature {index + 1}</h4>
+                              <div className="admin-settings-grid">
+                                <label className="full">
+                                  <span>Title</span>
+                                  <input
+                                    value={feature.title}
+                                    onChange={(event) => updateAboutFeature(index, { title: event.target.value })}
+                                  />
+                                </label>
+                                <label className="full">
+                                  <span>Description</span>
+                                  <textarea
+                                    rows={3}
+                                    value={feature.description}
+                                    onChange={(event) => updateAboutFeature(index, { description: event.target.value })}
+                                  />
+                                </label>
+                                <label>
+                                  <span>Icon</span>
+                                  <select
+                                    value={feature.icon}
+                                    onChange={(event) => {
+                                      const icon = event.currentTarget.value;
+                                      if (icon === "layers" || icon === "camera" || icon === "rocket") {
+                                        updateAboutFeature(index, { icon });
+                                      }
+                                    }}
+                                  >
+                                    <option value="layers">Layers</option>
+                                    <option value="camera">Camera</option>
+                                    <option value="rocket">Rocket</option>
+                                  </select>
+                                </label>
+                                <label>
+                                  <span>Image description</span>
+                                  <input
+                                    value={feature.alt}
+                                    onChange={(event) => updateAboutFeature(index, { alt: event.target.value })}
+                                  />
+                                </label>
+                                <ImageField
+                                  name={`about_feature_${index}_image`}
+                                  label="Feature image"
+                                  value={feature.image}
+                                  frame={feature.image_frame ?? null}
+                                  aspectRatio={1.9}
+                                  onChange={(image) => updateAboutFeature(index, { image, image_frame: null })}
+                                  onFrameChange={(image_frame) => {
+                                    markDirty();
+                                    updateAboutFeature(index, { image_frame });
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="admin-settings-about-stats full">
+                        <div>
+                          <h3>About page statistics</h3>
+                          <p>Edit the four numbers and labels shown in the About story card.</p>
+                        </div>
+                        <input type="hidden" name="about_stats" value={JSON.stringify(aboutStats)} />
+                        <div className="admin-settings-about-stats-grid">
+                          {aboutStats.map(([number, label], index) => (
+                            <div className="admin-settings-about-stat" key={`about-stat-${index}`}>
+                              <strong>Statistic {index + 1}</strong>
+                              <div className="admin-settings-grid">
+                                <label>
+                                  <span>Number</span>
+                                  <input
+                                    value={number}
+                                    onChange={(event) => setAboutStats((current) => current.map((stat, statIndex): [string, string] => (
+                                      statIndex === index ? [event.target.value, stat[1]] : stat
+                                    )))}
+                                  />
+                                </label>
+                                <label>
+                                  <span>Label</span>
+                                  <input
+                                    value={label}
+                                    onChange={(event) => setAboutStats((current) => current.map((stat, statIndex): [string, string] => (
+                                      statIndex === index ? [stat[0], event.target.value] : stat
+                                    )))}
+                                  />
+                                </label>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     </>
                   )}
                 </div>
@@ -245,9 +480,7 @@ export function AdminSettingsForm({ settings, status, statusType, loadError = fa
         <section className="admin-settings-card">
           <h2>Advanced Content</h2>
           {[
-            ["navigation_labels", "Navigation labels", {}, 5],
-            ["about_stats", "About stats", [], 7],
-            ["about_features", "About features", [], 12]
+            ["navigation_labels", "Navigation labels", {}, 5]
           ].map(([name, label, fallback, rows]) => (
             <label className="admin-settings-json full" key={String(name)}>
               <span>{String(label)} (JSON)</span>

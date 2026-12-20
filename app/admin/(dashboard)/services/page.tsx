@@ -13,7 +13,17 @@ export default async function ServicesAdminPage({
     <AdminServicesManager
       initialServices={(data as never[]) ?? []}
       initialError={Boolean(error)}
-      notification={params.saved === "success" ? "Service saved." : params.saved === "deleted" ? "Service deleted." : params.error ? "The service could not be saved." : ""}
+      notification={params.saved === "success"
+        ? "Service saved."
+        : params.saved === "deleted"
+          ? "Service deleted."
+          : params.error === "schema"
+            ? "Service image-frame support is missing in Supabase. Apply supabase/migrations/007_content_image_frames.sql and retry."
+            : params.error === "frames"
+              ? "The submitted image frame is invalid. Reopen the editor and try again."
+              : params.error
+                ? "The service could not be saved."
+                : ""}
     />
   );
 }

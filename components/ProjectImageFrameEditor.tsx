@@ -20,7 +20,8 @@ type Props = {
   sourceUrl?: string;
   file?: File;
   frame: ProjectImageFrame | null;
-  imageKind: "cover" | "gallery";
+  imageKind: "cover" | "gallery" | "content";
+  aspectRatio?: number;
   fallbackObjectPosition: "center" | "top" | "bottom";
   onSave: (frame: ProjectImageFrame) => void;
   onCancel: () => void;
@@ -60,6 +61,7 @@ export function ProjectImageFrameEditor({
   file,
   frame: initialFrame,
   imageKind,
+  aspectRatio = 16 / 9,
   fallbackObjectPosition,
   onSave,
   onCancel,
@@ -68,7 +70,12 @@ export function ProjectImageFrameEditor({
   saving = false,
   error
 }: Props) {
-  const availablePresets: readonly Preset[] = imageKind === "cover" ? coverPresets : galleryPresets;
+  const contentPresets: readonly Preset[] = [{ label: "Website placement", aspectRatio }];
+  const availablePresets: readonly Preset[] = imageKind === "cover"
+    ? coverPresets
+    : imageKind === "gallery"
+      ? galleryPresets
+      : contentPresets;
   const presets: readonly Preset[] = initialFrame
     && !availablePresets.some((item) => Math.abs(item.aspectRatio - initialFrame.aspectRatio) < 0.0001)
     ? [{ label: "Saved frame", aspectRatio: initialFrame.aspectRatio }, ...availablePresets]
@@ -298,7 +305,7 @@ export function ProjectImageFrameEditor({
   }
 
   return (
-    <section className="admin-image-frame-editor" aria-label="Project image frame editor">
+    <section className="admin-image-frame-editor" aria-label="Image frame editor">
       <header className="admin-image-frame-editor-heading">
         <div>
           <strong>Image Frame Editor</strong>

@@ -2,7 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { parseProjectImageFrames } from "@/lib/image-framing";
+import {
+  parseProjectImageFrame,
+  parseProjectImageFrameMap,
+  parseProjectImageFrames
+} from "@/lib/image-framing";
 import { createClient } from "@/lib/supabase/server";
 
 async function requireUser() {
@@ -156,6 +160,14 @@ export async function updateInquiry(formData: FormData) {
 export async function saveService(formData: FormData) {
   const supabase = await requireUser();
   const id = String(formData.get("id") ?? "");
+  let submittedFrame: unknown;
+  try {
+    submittedFrame = JSON.parse(String(formData.get("image_frame") ?? "null"));
+  } catch {
+    redirect("/admin/services?error=frames");
+  }
+  const imageFrame = submittedFrame === null ? null : parseProjectImageFrame(submittedFrame);
+  if (submittedFrame !== null && !imageFrame) redirect("/admin/services?error=frames");
   const payload = {
     title: String(formData.get("title") ?? "").trim(),
     description: String(formData.get("description") ?? "").trim(),
@@ -163,13 +175,20 @@ export async function saveService(formData: FormData) {
       .split("\n")
       .map((item) => item.trim())
       .filter(Boolean),
-    image_url: String(formData.get("image_url") ?? "").trim()
+    image_url: String(formData.get("image_url") ?? "").trim(),
+    image_frame: imageFrame
   };
   const query = id
     ? supabase.from("services").update(payload).eq("id", id)
     : supabase.from("services").insert(payload);
   const { error } = await query;
-  if (error) redirect("/admin/services?error=save");
+  if (error) {
+    console.error("Failed to save service:", { code: error.code, message: error.message });
+    if (error.code === "PGRST204" || error.code === "42703") {
+      redirect("/admin/services?error=schema");
+    }
+    redirect("/admin/services?error=save");
+  }
   revalidatePath("/");
   revalidatePath("/admin/services");
   revalidatePath("/services");
@@ -199,6 +218,33 @@ export async function saveSettings(formData: FormData) {
       redirect(`/admin/settings?error=json&field=${encodeURIComponent(field)}`);
     }
   };
+  const contentImageFrames = parseProjectImageFrameMap(
+    parseJson(formData.get("content_image_frames"), "content_image_frames")
+  );
+  if (!contentImageFrames) redirect("/admin/settings?error=frames");
+  const aboutFeatures = parseJson(formData.get("about_features"), "about_features");
+  if (
+    !Array.isArray(aboutFeatures) ||
+    aboutFeatures.some((feature) =>
+      feature &&
+      typeof feature === "object" &&
+      "image_frame" in feature &&
+      feature.image_frame !== null &&
+      !parseProjectImageFrame(feature.image_frame)
+    )
+  ) {
+    redirect("/admin/settings?error=frames");
+  }
+  const normalizedAboutFeatures = aboutFeatures.map((feature) => {
+    if (!feature || typeof feature !== "object") return feature;
+    const record = feature as Record<string, unknown>;
+    return {
+      ...record,
+      image_frame: record.image_frame === null || record.image_frame === undefined
+        ? null
+        : parseProjectImageFrame(record.image_frame)
+    };
+  });
   const payload = {
     id: "website",
     logo_text: String(formData.get("logo_text") ?? "VAM"),
@@ -232,10 +278,12 @@ export async function saveSettings(formData: FormData) {
     about_title: String(formData.get("about_title") ?? ""),
     about_description: String(formData.get("about_description") ?? ""),
     about_image_url: String(formData.get("about_image_url") ?? ""),
+    about_story_image_url: String(formData.get("about_story_image_url") ?? ""),
     about_story_title: String(formData.get("about_story_title") ?? ""),
     about_story_body: String(formData.get("about_story_body") ?? ""),
     about_stats: parseJson(formData.get("about_stats"), "about_stats"),
-    about_features: parseJson(formData.get("about_features"), "about_features"),
+    about_features: normalizedAboutFeatures,
+    content_image_frames: contentImageFrames,
     contact_eyebrow: String(formData.get("contact_eyebrow") ?? ""),
     contact_title: String(formData.get("contact_title") ?? ""),
     contact_description: String(formData.get("contact_description") ?? ""),

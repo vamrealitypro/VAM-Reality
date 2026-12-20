@@ -3,6 +3,7 @@ import { Footer } from "@/components/Footer";
 import { ContactForm } from "@/components/ContactForm";
 import { connection } from "next/server";
 import { getSiteSettings } from "@/lib/site-settings";
+import { ContentImage } from "@/components/ContentImage";
 
 function ContactIcon({ name }: { name: "email" | "phone" | "booking" }) {
   if (name === "email") {
@@ -17,6 +18,7 @@ function ContactIcon({ name }: { name: "email" | "phone" | "booking" }) {
 export default async function ContactPage() {
   await connection();
   const settings = await getSiteSettings();
+  const imageFrame = settings.content_image_frames.contact_image_url;
   return (
     <>
       <Header navigationLabels={settings.navigation_labels as Record<string, string>} />
@@ -29,11 +31,12 @@ export default async function ContactPage() {
               {settings.contact_description}
             </p>
           </div>
-          <div
+          <ContentImage
+            src={settings.contact_image_url}
+            alt="Immersive live-event stage with blue LED visuals and audience"
+            frame={imageFrame}
             className="contact-hero-media"
-            role="img"
-            aria-label="Immersive live-event stage with blue LED visuals and audience"
-            style={settings.contact_image_url ? { backgroundImage: `url(${settings.contact_image_url})` } : undefined}
+            sizes="(max-width: 767px) 100vw, 50vw"
           />
         </section>
 

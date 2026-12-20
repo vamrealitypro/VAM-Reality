@@ -1,4 +1,19 @@
 import { createPublicClient } from "@/lib/supabase/public";
+import {
+  parseProjectImageFrame,
+  parseProjectImageFrameMap,
+  type ProjectImageFrame,
+  type ProjectImageFrameMap
+} from "@/lib/image-framing";
+
+export type AboutFeature = {
+  title: string;
+  description: string;
+  image: string;
+  alt: string;
+  icon: "layers" | "camera" | "rocket";
+  image_frame?: ProjectImageFrame | null;
+};
 
 export const defaultSiteSettings = {
   company_name: "VAM",
@@ -16,6 +31,7 @@ export const defaultSiteSettings = {
   hero_headline: "",
   hero_description: "",
   hero_image_url: "",
+  content_image_frames: {} as ProjectImageFrameMap,
   hero_cta_text: "",
   hero_cta_url: "",
   work_eyebrow: "",
@@ -32,10 +48,38 @@ export const defaultSiteSettings = {
   about_title: "",
   about_description: "",
   about_image_url: "",
+  about_story_image_url: "",
   about_story_title: "",
   about_story_body: "",
-  about_stats: [] as [string, string][],
-  about_features: [] as unknown[],
+  about_stats: [
+    ["10+", "YEARS OF EXPERIENCE"],
+    ["500+", "PROJECTS DELIVERED"],
+    ["50+", "GLOBAL BRANDS"],
+    ["20+", "MARKETS"]
+  ] as [string, string][],
+  about_features: [
+    {
+      title: "One Stop Shop",
+      description: "A fully integrated partner - from creative design and content to production, technology and on-site execution.",
+      image: "/assets/project-1.jpg",
+      alt: "Blue-lit concert stage with a circular LED installation",
+      icon: "layers"
+    },
+    {
+      title: "Remote Production",
+      description: "Flexible, high-quality production from anywhere, connecting creative teams, talent, and events in real time.",
+      image: "/assets/work-intro-media.jpg",
+      alt: "Live event stage with production screens and blue lighting",
+      icon: "camera"
+    },
+    {
+      title: "Leading Edge Projects",
+      description: "Pushing the boundaries of immersive experiences with innovative technology, bold creative, and flawless execution.",
+      image: "/assets/project-2.jpg",
+      alt: "Historic building illuminated with blue projection mapping",
+      icon: "rocket"
+    }
+  ] as AboutFeature[],
   contact_eyebrow: "",
   contact_title: "",
   contact_description: "",
@@ -63,11 +107,29 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   const nonEmptyData = Object.fromEntries(
     Object.entries(data).filter(([, value]) => value !== null)
   );
+  const contentImageFrames = parseProjectImageFrameMap(data.content_image_frames);
+  if (data.content_image_frames && !contentImageFrames) {
+    console.error("Website image frame metadata is invalid; default framing will be used.");
+  }
+  const aboutFeatures = Array.isArray(data.about_features) && data.about_features.length > 0
+    ? (data.about_features as unknown[]).map((feature: unknown) => {
+        if (!feature || typeof feature !== "object") return feature;
+        const record = feature as Record<string, unknown>;
+        const imageFrame = parseProjectImageFrame(record.image_frame);
+        if (record.image_frame != null && !imageFrame) {
+          console.error("An About feature image frame is invalid; default framing will be used.");
+        }
+        return { ...record, image_frame: imageFrame };
+      })
+    : defaultSiteSettings.about_features;
   return {
     ...defaultSiteSettings,
     ...nonEmptyData,
-    about_stats: Array.isArray(data.about_stats) ? data.about_stats : defaultSiteSettings.about_stats,
-    about_features: Array.isArray(data.about_features) ? data.about_features : defaultSiteSettings.about_features,
+    content_image_frames: contentImageFrames ?? defaultSiteSettings.content_image_frames,
+    about_stats: Array.isArray(data.about_stats) && data.about_stats.length > 0
+      ? data.about_stats
+      : defaultSiteSettings.about_stats,
+    about_features: aboutFeatures,
     navigation_labels: data.navigation_labels && typeof data.navigation_labels === "object"
       ? { ...defaultSiteSettings.navigation_labels, ...data.navigation_labels }
       : defaultSiteSettings.navigation_labels,

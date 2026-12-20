@@ -2288,6 +2288,7 @@
 
 .admin-settings-grid input,
 .admin-settings-grid textarea,
+.admin-settings-grid select,
 .admin-settings-json textarea,
 .admin-settings-image-field input {
   width: 100%;
@@ -2302,6 +2303,11 @@
 
 .admin-settings-grid input {
   height: 42px;
+}
+
+.admin-settings-grid select {
+  height: 42px;
+  padding: 0 12px;
 }
 
 .admin-settings-grid textarea,
@@ -2342,10 +2348,116 @@
   margin-bottom: 14px;
 }
 
+.admin-settings-about-stats {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid #edf0f5;
+  padding-top: 14px;
+}
+
+.admin-settings-about-stats h3 {
+  margin: 0 0 5px;
+  color: #14243a;
+  font-size: 13px;
+}
+
+.admin-settings-about-stats p {
+  margin: 0;
+  color: #657187;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.admin-settings-about-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-settings-about-stat {
+  min-width: 0;
+  border: 1px solid #edf0f5;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.admin-settings-about-stat > strong {
+  display: block;
+  margin-bottom: 10px;
+  color: #14243a;
+  font-size: 11px;
+}
+
+.admin-settings-about-stat .admin-settings-grid {
+  gap: 10px;
+}
+
+.admin-settings-about-features {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid #edf0f5;
+  padding-top: 14px;
+}
+
+.admin-settings-about-features h3 {
+  margin: 0 0 5px;
+  color: #14243a;
+  font-size: 13px;
+}
+
+.admin-settings-about-features p {
+  margin: 0;
+  color: #657187;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.admin-settings-about-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-settings-about-feature {
+  min-width: 0;
+  border: 1px solid #edf0f5;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.admin-settings-about-feature h4 {
+  margin: 0 0 10px;
+  color: #14243a;
+  font-size: 11px;
+}
+
+.admin-settings-about-feature .admin-settings-grid {
+  gap: 10px;
+}
+
 .admin-settings-image-field {
   min-width: 0;
   display: grid;
   gap: 8px;
+}
+
+.admin-image-frame-open {
+  width: fit-content;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #dfe6ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #0875d1;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-image-frame-open:disabled {
+  cursor: not-allowed;
+  opacity: .55;
 }
 
 .admin-settings-image-preview {
@@ -2508,6 +2620,12 @@
   .admin-settings-grid label.full,
   .admin-settings-json.full {
     grid-column: auto;
+  }
+  .admin-settings-about-stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-settings-about-feature-grid {
+    grid-template-columns: 1fr;
   }
 }
 

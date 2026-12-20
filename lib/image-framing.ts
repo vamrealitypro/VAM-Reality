@@ -25,6 +25,8 @@ export type ProjectImageFrames = {
   gallery: Array<ProjectImageFrame | null>;
 };
 
+export type ProjectImageFrameMap = Record<string, ProjectImageFrame | null>;
+
 type LegacyProjectImageFrame = Omit<
   ProjectImageFrame,
   "version" | "position" | "backgroundMode" | "backgroundColor"
@@ -286,6 +288,20 @@ function normalizeProjectImageFrame(frame: PersistedProjectImageFrame): ProjectI
     backgroundColor: frame.backgroundColor ?? DEFAULT_FRAME_BACKGROUND,
     crop: frame.crop
   };
+}
+
+export function parseProjectImageFrame(value: unknown): ProjectImageFrame | null {
+  return isProjectImageFrame(value) ? normalizeProjectImageFrame(value) : null;
+}
+
+export function parseProjectImageFrameMap(value: unknown): ProjectImageFrameMap | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const entries = Object.entries(value);
+  if (entries.some(([, frame]) => frame !== null && !isProjectImageFrame(frame))) return null;
+  return Object.fromEntries(entries.map(([key, frame]) => [
+    key,
+    frame === null ? null : normalizeProjectImageFrame(frame)
+  ]));
 }
 
 export function parseProjectImageFrames(value: unknown, galleryCount: number): ProjectImageFrames | null {
