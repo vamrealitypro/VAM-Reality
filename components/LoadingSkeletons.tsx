@@ -130,21 +130,29 @@ function WorkSkeleton() {
 function ProjectSkeleton() {
   return (
     <section className="loading-project-detail">
-      <Skeleton className="h-4 w-28" />
-      <Skeleton className="mt-6 h-10 w-[min(100%,520px)] md:h-14" />
-      <Skeleton className="mt-8 h-[260px] w-full rounded-[18px] md:h-[420px]" />
-      <div className="loading-project-overview">
-        <div className="grid content-start gap-4">
+      <Skeleton className="h-11 w-32" />
+      <Skeleton className="mb-6 mt-2 h-12 w-[min(100%,680px)] md:h-14" />
+      <div className="grid items-start gap-5 lg:items-stretch lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+        <Skeleton className="min-h-[230px] w-full rounded-[15px] [aspect-ratio:16/10] lg:min-h-0 lg:[aspect-ratio:2.8/1]" />
+        <div className="grid content-start gap-4 rounded-[15px] border border-border bg-white p-6 md:p-8 lg:flex lg:flex-col">
           <Skeleton className="h-7 w-48" />
           <Skeleton className="h-3 w-full" />
           <Skeleton className="h-3 w-5/6" />
           <Skeleton className="h-3 w-4/6" />
-        </div>
-        <div className="grid grid-cols-2 gap-4 rounded-[14px] border border-border bg-white p-6 md:grid-cols-3">
-          {Array.from({ length: 3 }, (_, index) => <Skeleton className="h-10 w-full" key={index} />)}
+          <div className="mt-3 grid gap-4 border-t border-border pt-5 lg:mt-auto">
+            <Skeleton className="h-6 w-full" />
+            <Skeleton className="h-6 w-4/5" />
+          </div>
         </div>
       </div>
-      <div className="loading-public-section"><PublicProjectGrid count={3} /></div>
+      <section className="mt-5 rounded-[15px] border border-border bg-white p-4 sm:p-6 md:p-7 lg:p-5">
+        <Skeleton className="mb-5 h-7 w-48" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }, (_, index) => (
+            <Skeleton className="w-full rounded-[10px] [aspect-ratio:16/10] lg:h-[215px] lg:aspect-auto" key={index} />
+          ))}
+        </div>
+      </section>
     </section>
   );
 }

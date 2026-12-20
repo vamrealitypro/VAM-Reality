@@ -84,7 +84,7 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
       >
         {visible.map((project) => (
           <article key={project.id} className="group relative h-[225px] overflow-hidden rounded-[15px]">
-            <Link href={`/work/${project.slug}`} className="relative block h-full" aria-label={`View ${project.title}`}>
+            <Link href={`/work/${encodeURIComponent(project.slug)}`} className="relative block h-full" aria-label={`View ${project.title}`}>
               {project.cover_url ? (
                 <Image
                   src={project.cover_url}

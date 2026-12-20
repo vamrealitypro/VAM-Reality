@@ -1,56 +1,131 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { ProjectCard } from "@/components/ProjectCard";
-import { connection } from "next/server";
-import { getProjectBySlug, getPublishedProjects } from "@/lib/projects";
+import { ProjectMedia } from "@/components/ProjectMedia";
+import { getProjectBySlug } from "@/lib/projects";
 
-export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
-  await connection();
+type ProjectPageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
-  const projects = await getPublishedProjects();
-  const related = projects.filter((item) => item.id !== project.id).slice(0, 3);
+
+  const title = project.seo_title || project.title;
+  const description = project.seo_description || project.description;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: project.cover_url ? [project.cover_url] : undefined
+    }
+  };
+}
+
+function MetadataIcon({ type }: { type: "category" | "year" }) {
+  return type === "category" ? (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" className="h-5 w-5 shrink-0">
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 12 9 5 9-5M3 16l9 5 9-5" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" className="h-5 w-5 shrink-0">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M16 3v4M8 3v4M3 10h18" />
+    </svg>
+  );
+}
+
+function toSentenceCase(value: string) {
+  if (value !== value.toUpperCase()) return value;
+
+  return value
+    .toLowerCase()
+    .replace(/(^|[.!?]\s+)([a-z])/g, (_, boundary: string, letter: string) =>
+      `${boundary}${letter.toUpperCase()}`
+    );
+}
+
+export default async function ProjectPage({ params }: ProjectPageProps) {
+  await connection();
+  const { slug: encodedSlug } = await params;
+  const slug = decodeURIComponent(encodedSlug);
+  const project = await getProjectBySlug(slug);
+  if (!project) notFound();
+
+  const category = project.display_category || project.category;
+  const descriptionParagraphs = project.description
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+    .map(toSentenceCase);
 
   return (
     <>
       <Header />
-      <main>
-        <section className="container py-8">
-          <Link href="/work" className="text-sm font-medium text-blue">← Back to Work</Link>
-          <h1 className="mt-6 text-4xl font-medium tracking-[-0.04em] md:text-6xl">{project.title}</h1>
-          <div
-            className="mt-8 h-[360px] rounded-[18px] bg-cover bg-center md:h-[520px]"
-            style={{ backgroundImage: `url(${project.cover_url})` }}
-            role="img"
-            aria-label={project.title}
+      <main className="pt-5">
+        <section className="container pb-14">
+          <Link
+            href="/work"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-blue transition hover:text-[#005ca8]"
+          >
+            <span aria-hidden="true" className="text-lg leading-none">←</span>
+            Back to Work
+          </Link>
+
+          <h1 className="mb-6 mt-2 break-words text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.045em] text-navy">
+            {project.title}
+          </h1>
+
+          <ProjectMedia
+            projectTitle={project.title}
+            coverUrl={project.cover_url}
+            galleryUrls={project.gallery_urls}
+            overview={
+              <aside className="min-w-0 rounded-[15px] border border-border bg-white p-6 shadow-[0_4px_18px_rgba(11,19,32,0.06)] md:p-8 lg:flex lg:flex-col">
+                <h2 className="text-[23px] font-semibold tracking-[-0.025em] text-navy">
+                  Project Overview
+                </h2>
+                {descriptionParagraphs.length > 0 && (
+                  <div className="mt-4 space-y-3 text-[15px] leading-[1.7] text-secondary">
+                    {descriptionParagraphs.map((paragraph, index) => (
+                      <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
+                    ))}
+                  </div>
+                )}
+                {(category || project.year != null) && (
+                  <dl className="mt-5 grid gap-4 border-t border-border pt-5 lg:mt-auto">
+                    {category && (
+                      <div className="grid grid-cols-[minmax(100px,0.55fr)_minmax(0,1fr)] items-center gap-3 text-sm">
+                        <dt className="flex items-center gap-2 text-secondary">
+                          <MetadataIcon type="category" />
+                          Category
+                        </dt>
+                        <dd className="break-words font-semibold text-blue">{category}</dd>
+                      </div>
+                    )}
+                    {project.year != null && (
+                      <div className="grid grid-cols-[minmax(100px,0.55fr)_minmax(0,1fr)] items-center gap-3 text-sm">
+                        <dt className="flex items-center gap-2 text-secondary">
+                          <MetadataIcon type="year" />
+                          Year
+                        </dt>
+                        <dd className="break-words font-semibold text-blue">{project.year}</dd>
+                      </div>
+                    )}
+                  </dl>
+                )}
+              </aside>
+            }
           />
-          <div className="grid gap-10 py-10 md:grid-cols-[2fr_1fr]">
-            <div>
-              <h2 className="text-2xl font-semibold">Project overview</h2>
-              <p className="mt-4 max-w-3xl text-base leading-7 text-secondary">{project.description}</p>
-            </div>
-            <dl className="grid grid-cols-2 gap-5 rounded-[14px] border border-border bg-white p-6 text-sm md:grid-cols-3">
-              <div><dt className="text-secondary">Client</dt><dd className="mt-1 font-semibold">{project.client}</dd></div>
-              <div><dt className="text-secondary">Year</dt><dd className="mt-1 font-semibold">{project.year}</dd></div>
-              <div><dt className="text-secondary">Category</dt><dd className="mt-1 font-semibold">{project.category}</dd></div>
-            </dl>
-          </div>
-          {project.gallery_urls.length > 0 && (
-            <div className="grid gap-4 md:grid-cols-2">
-              {project.gallery_urls.map((url, index) => (
-                <div key={url} className="h-[280px] rounded-[14px] bg-cover bg-center" style={{ backgroundImage: `url(${url})` }} aria-label={`Gallery image ${index + 1}`} />
-              ))}
-            </div>
-          )}
-        </section>
-        <section className="container pb-16">
-          <h2 className="mb-5 text-2xl font-semibold">Related projects</h2>
-          <div className="grid gap-4 md:grid-cols-3">
-            {related.map((item) => <ProjectCard key={item.id} project={item} />)}
-          </div>
         </section>
       </main>
       <Footer />
