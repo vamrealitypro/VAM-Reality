@@ -133,7 +133,7 @@ function ProjectSkeleton() {
       <Skeleton className="h-11 w-32" />
       <Skeleton className="mb-6 mt-2 h-12 w-[min(100%,680px)] md:h-14" />
       <div className="grid items-start gap-5 lg:items-stretch lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
-        <Skeleton className="min-h-[230px] w-full rounded-[15px] [aspect-ratio:16/10] lg:min-h-0 lg:[aspect-ratio:2.8/1]" />
+        <Skeleton className="min-h-[230px] w-full min-w-0 rounded-[15px] [aspect-ratio:16/10] lg:min-h-0 lg:[aspect-ratio:2.8/1]" />
         <div className="grid content-start gap-4 rounded-[15px] border border-border bg-white p-6 md:p-8 lg:flex lg:flex-col">
           <Skeleton className="h-7 w-48" />
           <Skeleton className="h-3 w-full" />

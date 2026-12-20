@@ -90,7 +90,7 @@ export function ProjectMedia({ projectTitle, coverUrl, galleryUrls, overview }: 
   return (
     <>
       <div className="grid items-start gap-5 lg:items-stretch lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
-        <figure className="relative m-0 min-h-[230px] overflow-hidden rounded-[15px] border border-border bg-white shadow-[0_4px_18px_rgba(11,19,32,0.06)] [aspect-ratio:16/10] lg:min-h-0 lg:[aspect-ratio:2.8/1]">
+        <figure className="relative m-0 min-h-[230px] w-full min-w-0 overflow-hidden rounded-[15px] border border-border bg-white shadow-[0_4px_18px_rgba(11,19,32,0.06)] [aspect-ratio:16/10] lg:min-h-0 lg:[aspect-ratio:2.8/1]">
           {coverUrl && !failedImages.has(0) ? (
             <button
               type="button"
