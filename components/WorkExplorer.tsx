@@ -57,7 +57,7 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
 
   return (
     <>
-      <div className="work-container mt-[15px] h-[67px] rounded-[15px] border border-border bg-white px-[8px]">
+      <div className="site-card work-container mt-[15px] h-[67px] rounded-[15px] border border-border bg-white px-[8px]">
         <div className="flex h-full items-center gap-[8px] overflow-x-auto">
           {filters.map((item) => (
             <button
@@ -65,7 +65,7 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
               type="button"
               aria-pressed={filter === item.category}
               onClick={() => setFilter(item.category)}
-              className={`flex h-[44px] shrink-0 items-center gap-[8px] whitespace-nowrap rounded-full border px-[16px] text-[13px] font-medium transition ${
+              className={`flex h-[44px] shrink-0 items-center gap-[8px] whitespace-nowrap rounded-full border px-[16px] text-[13px] font-medium shadow-[0_2px_8px_rgba(11,19,32,0.12)] transition ${
                 filter === item.category
                   ? "border-blue bg-blue text-white"
                   : "border-border bg-white text-navy hover:border-blue hover:text-blue"
@@ -85,7 +85,7 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
         {visible.map((project) => (
           <article
             key={project.id}
-            className={`group relative overflow-hidden rounded-[15px] ${project.image_frames?.cover ? "" : "h-[225px]"}`}
+            className={`site-card group relative overflow-hidden rounded-[15px] ${project.image_frames?.cover ? "" : "h-[225px]"}`}
             style={project.image_frames?.cover
               ? { aspectRatio: String(project.image_frames.cover.aspectRatio) }
               : undefined}
@@ -124,7 +124,7 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
           </article>
         ))}
         {visible.length === 0 && (
-          <p className="col-span-full rounded-[14px] border border-border bg-white px-5 py-8 text-center text-secondary">
+          <p className="site-card col-span-full rounded-[14px] border border-border bg-white px-5 py-8 text-center text-secondary">
             No published projects are available yet.
           </p>
         )}

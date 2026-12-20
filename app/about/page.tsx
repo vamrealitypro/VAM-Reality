@@ -75,7 +75,7 @@ export default async function AboutPage() {
 
         <section className="about-container about-features">
           {configuredFeatures.map((feature) => (
-            <article key={feature.title} className="about-feature-card">
+            <article key={feature.title} className="site-card about-feature-card">
               <div className="about-feature-copy">
                 <div className="about-feature-title">
                   <span><FeatureIcon name={feature.icon} /></span>

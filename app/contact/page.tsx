@@ -41,14 +41,14 @@ export default async function ContactPage() {
         </section>
 
         <section className="contact-container contact-layout">
-          <div className="contact-form-card">
+          <div className="site-card contact-form-card">
             <h2>Start a Project</h2>
             <p>Tell us about your idea, and our team will get back to you shortly.</p>
             <ContactForm />
           </div>
 
           <aside className="contact-side">
-            <section className="contact-details-card" aria-labelledby="contact-details-title">
+            <section className="site-card contact-details-card" aria-labelledby="contact-details-title">
               <h2 id="contact-details-title">Get in Touch</h2>
               <p>Have a question, a collaboration idea, or a project in mind?<br />Reach out — we&apos;d love to hear from you.</p>
               <div className="contact-details-list">
@@ -68,7 +68,7 @@ export default async function ContactPage() {
             </section>
 
             {(settings.address_line1 || settings.address_line2 || settings.country || settings.hours_days || settings.hours_time) && (
-              <section className="contact-hours-card" aria-label="Studio location and business hours">
+              <section className="site-card contact-hours-card" aria-label="Studio location and business hours">
                 {(settings.address_line1 || settings.address_line2 || settings.country) && (
                   <div>
                     <span className="contact-hours-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>

@@ -27,7 +27,10 @@ export async function getPublishedProjects(): Promise<Project[]> {
 }
 
 export async function getFeaturedProjects(): Promise<Project[]> {
-  return loadPublishedProjects(true);
+  const featuredProjects = await loadPublishedProjects(true);
+  return featuredProjects.length > 0
+    ? featuredProjects
+    : loadPublishedProjects(false);
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | undefined> {

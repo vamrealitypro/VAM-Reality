@@ -55,7 +55,7 @@ export default async function HomePage() {
 
         <section id="services" className="container grid gap-[16px] pb-[45px] pt-[29px] md:grid-cols-2 lg:grid-cols-4">
           {siteServices.map((service) => (
-            <article key={service.id} className="flex min-h-[101px] items-center gap-4 rounded-[14px] border border-border bg-white px-[18px] py-[16px] shadow-[0_2px_8px_rgba(11,19,32,0.04)]">
+            <article key={service.id} className="site-card flex min-h-[101px] items-center gap-4 rounded-[14px] border border-border bg-white px-[18px] py-[16px] shadow-[0_2px_8px_rgba(11,19,32,0.04)]">
               <div className="grid h-[60px] w-[60px] shrink-0 place-items-center rounded-[12px] bg-[#edf6ff] text-blue">
                 <ServiceIcon service={service} />
               </div>
@@ -69,7 +69,7 @@ export default async function HomePage() {
             </article>
           ))}
           {siteServices.length === 0 && (
-            <p className="col-span-full rounded-[14px] border border-border bg-white px-5 py-6 text-center text-secondary">
+            <p className="site-card col-span-full rounded-[14px] border border-border bg-white px-5 py-6 text-center text-secondary">
               Services will appear here when they are added in the admin panel.
             </p>
           )}
@@ -86,8 +86,8 @@ export default async function HomePage() {
             ))}
           </div>
           {projects.length === 0 && (
-            <p className="rounded-[14px] border border-border bg-white px-5 py-6 text-center text-secondary">
-              No featured projects are published yet.
+            <p className="site-card rounded-[14px] border border-border bg-white px-5 py-6 text-center text-secondary">
+              No published projects are available yet. Publish a project in Admin → Projects to show it here.
             </p>
           )}
         </section>

@@ -48,7 +48,7 @@ export default async function ServicesPage() {
 
           <div className="services-grid">
             {siteServices.map((service) => (
-              <article key={service.id} className="service-card">
+              <article key={service.id} className="site-card service-card">
                 <ContentImage
                   src={service.image_url}
                   alt={`${service.title} cover`}
@@ -78,7 +78,7 @@ export default async function ServicesPage() {
               </article>
             ))}
             {siteServices.length === 0 && (
-              <p className="services-empty-state">
+              <p className="site-card services-empty-state">
                 Services will appear here when they are added in the admin panel.
               </p>
             )}

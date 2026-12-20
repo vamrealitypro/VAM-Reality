@@ -342,7 +342,7 @@ export function ProjectEditor({ project, formError }: Props) {
           <input type="hidden" name="video_url" value={project?.video_url ?? ""} />
           <label className="admin-project-featured">
             <input type="checkbox" name="featured" defaultChecked={project?.featured} />
-            <span>Featured project</span>
+            <span>Feature on homepage (published projects only)</span>
           </label>
         </section>
 
@@ -369,7 +369,7 @@ export function ProjectEditor({ project, formError }: Props) {
             <div className="admin-project-image-actions">
               {coverUrl && (
                 <button type="button" onClick={openCoverFrame} disabled={formLocked}>
-                  Edit Frame
+                  Adjust Frame
                 </button>
               )}
               <label className="admin-project-upload-button">
@@ -435,7 +435,7 @@ export function ProjectEditor({ project, formError }: Props) {
                     />
                   </div>
                   <div className="admin-project-gallery-item-actions">
-                    <button type="button" onClick={() => openGalleryFrame(index)} disabled={formLocked}>Edit Frame</button>
+                    <button type="button" onClick={() => openGalleryFrame(index)} disabled={formLocked}>Adjust Frame</button>
                     <label className="admin-project-upload-button">
                       Replace
                       <input

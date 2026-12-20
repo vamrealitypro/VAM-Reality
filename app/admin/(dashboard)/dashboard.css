@@ -986,6 +986,15 @@
   letter-spacing: -.035em;
 }
 
+.admin-projects-help {
+  display: block;
+  max-width: 520px;
+  margin-top: 7px;
+  color: #6b778c;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
 .admin-projects-add,
 .admin-projects-empty-button {
   display: inline-flex;
@@ -1130,6 +1139,16 @@
 }
 
 .admin-projects-status.draft {
+  background: #edf1f6;
+  color: #66758a;
+}
+
+.admin-projects-status.featured {
+  background: #e8f7ed;
+  color: #18713b;
+}
+
+.admin-projects-status.not-featured {
   background: #edf1f6;
   color: #66758a;
 }

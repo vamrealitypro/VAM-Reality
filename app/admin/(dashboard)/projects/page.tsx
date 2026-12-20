@@ -13,6 +13,9 @@ export default async function ProjectsAdminPage() {
         <div>
           <p>Content</p>
           <h1>Projects</h1>
+          <span className="admin-projects-help">
+            Published projects marked Featured appear on the homepage. If none are featured, all published projects appear.
+          </span>
         </div>
         <Link href="/admin/projects/new" className="admin-projects-add">+ Add Project</Link>
       </div>
@@ -40,7 +43,7 @@ export default async function ProjectsAdminPage() {
         <section className="admin-projects-panel" aria-label="Projects">
           <div className="admin-projects-table-wrap">
             <table className="admin-projects-table">
-              <thead><tr><th>Project</th><th>Category</th><th>Year</th><th>Status</th><th aria-label="Actions" /></tr></thead>
+              <thead><tr><th>Project</th><th>Category</th><th>Year</th><th>Status</th><th>Homepage</th><th aria-label="Actions" /></tr></thead>
               <tbody>
                 {projects.map((project) => (
                   <tr key={project.id}>
@@ -48,6 +51,7 @@ export default async function ProjectsAdminPage() {
                     <td>{project.category || "—"}</td>
                     <td>{project.year || "—"}</td>
                     <td><span className={`admin-projects-status ${project.status === "published" ? "published" : "draft"}`}>{project.status === "published" ? "Published" : "Draft"}</span></td>
+                    <td><span className={`admin-projects-status ${project.featured ? "featured" : "not-featured"}`}>{project.featured ? "Featured" : "Not featured"}</span></td>
                     <td><div className="admin-projects-actions"><Link href={`/admin/projects/${project.id}`} className="admin-projects-edit">Edit</Link><DeleteProjectButton id={project.id} /></div></td>
                   </tr>
                 ))}

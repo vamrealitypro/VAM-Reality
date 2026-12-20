@@ -112,7 +112,7 @@ export function ProjectMedia({
     <>
       <div className="grid items-start gap-5 lg:items-stretch lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
         <figure
-          className={`relative m-0 w-full min-w-0 overflow-hidden rounded-[15px] border border-border bg-white shadow-[0_4px_18px_rgba(11,19,32,0.06)] ${coverFrame ? "" : "min-h-[230px] [aspect-ratio:16/10] lg:min-h-0 lg:[aspect-ratio:2.8/1]"}`}
+          className={`site-card relative m-0 w-full min-w-0 overflow-hidden rounded-[15px] border border-border bg-white shadow-[0_4px_18px_rgba(11,19,32,0.06)] ${coverFrame ? "" : "min-h-[230px] [aspect-ratio:16/10] lg:min-h-0 lg:[aspect-ratio:2.8/1]"}`}
           style={coverFrame ? { aspectRatio: String(coverFrame.aspectRatio) } : undefined}
         >
           {coverUrl && !failedImages.has(0) ? (
@@ -143,7 +143,7 @@ export function ProjectMedia({
       </div>
 
       {visibleGalleryImages.length > 0 && (
-        <section className="mt-5 rounded-[15px] border border-border bg-white p-4 shadow-[0_4px_18px_rgba(11,19,32,0.06)] sm:p-6 md:p-7 lg:p-5">
+        <section className="site-card mt-5 rounded-[15px] border border-border bg-white p-4 shadow-[0_4px_18px_rgba(11,19,32,0.06)] sm:p-6 md:p-7 lg:p-5">
           <h2 className="mb-5 flex items-center gap-3 text-[22px] font-semibold tracking-[-0.025em] text-navy">
             <span aria-hidden="true" className="h-7 w-[3px] rounded-full bg-blue" />
             Project Gallery

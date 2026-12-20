@@ -5,10 +5,10 @@ import { ImageFrame } from "@/components/ImageFrame";
 export function ProjectCard({ project }: { project: Project }) {
   const coverFrame = project.image_frames?.cover;
   return (
-    <article className={`group overflow-hidden rounded-[15px] border border-border bg-white shadow-[0_2px_8px_rgba(11,19,32,0.06)] ${coverFrame ? "" : "h-[244px]"}`}>
+    <article className={`site-card group overflow-hidden rounded-[15px] border border-border bg-white shadow-[0_2px_8px_rgba(11,19,32,0.06)] ${coverFrame ? "" : "h-[244px]"}`}>
       <Link href={`/work/${project.slug}`} className="block">
         <div
-          className={`relative ${coverFrame ? "" : "h-[174px]"}`}
+          className={`relative overflow-hidden ${coverFrame ? "" : "h-[174px]"}`}
           style={coverFrame ? { aspectRatio: String(coverFrame.aspectRatio) } : undefined}
         >
           {project.cover_url && (
