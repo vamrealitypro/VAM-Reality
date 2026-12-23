@@ -57,8 +57,8 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
 
   return (
     <>
-      <div className="site-card work-container mt-[15px] h-[67px] rounded-[15px] border border-border bg-white px-[8px]">
-        <div className="flex h-full items-center gap-[8px] overflow-x-auto">
+      <div className="site-card work-container mt-[15px] min-h-[67px] rounded-[15px] border border-border bg-white px-[8px] py-[8px]">
+        <div className="flex min-h-[49px] flex-wrap items-center gap-[8px]">
           {filters.map((item) => (
             <button
               key={item.label}
@@ -104,8 +104,8 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
               )}
               <div className="absolute inset-x-0 bottom-0 h-[105px] bg-gradient-to-t from-navy/90 to-transparent" />
               <div className="absolute bottom-[18px] left-[20px] right-[70px] z-10 text-white">
-                <h2 className="text-[21px] font-semibold leading-[1.1]">{project.title}</h2>
-                <div className="mt-[8px] flex items-center gap-[8px] text-[13px] leading-[1.2]">
+                <h2 className="line-clamp-2 break-words text-[clamp(16px,5vw,21px)] font-semibold leading-[1.1]">{project.title}</h2>
+                <div className="mt-[8px] flex flex-wrap items-center gap-[8px] text-[13px] leading-[1.2]">
                   <span aria-hidden="true" className="text-[15px]">
                     {project.category === "Concerts" ? "♫" : project.category === "Projection Mapping" ? "▧" : project.category === "Technical Production" ? "⚙" : "◇"}
                   </span>

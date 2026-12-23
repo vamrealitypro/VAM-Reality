@@ -291,7 +291,8 @@ export async function saveSettings(formData: FormData) {
     navigation_labels: parseJson(formData.get("navigation_labels"), "navigation_labels"),
     social_links: {
       instagram: String(formData.get("instagram") ?? ""),
-      linkedin: String(formData.get("linkedin") ?? "")
+      linkedin: String(formData.get("linkedin") ?? ""),
+      x: String(formData.get("x") ?? "")
     },
     seo_title: String(formData.get("seo_title") ?? ""),
     seo_description: String(formData.get("seo_description") ?? "")

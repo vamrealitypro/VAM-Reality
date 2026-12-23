@@ -474,6 +474,7 @@ export function AdminSettingsForm({ settings, status, statusType, loadError = fa
             <label className="full"><span>Business-hours time</span><input name="hours_time" defaultValue={text(settings, "hours_time")} /></label>
             <label><span>Instagram URL</span><input name="instagram" defaultValue={text(social, "instagram")} /></label>
             <label><span>LinkedIn URL</span><input name="linkedin" defaultValue={text(social, "linkedin")} /></label>
+            <label><span>X URL</span><input name="x" defaultValue={text(social, "x")} /></label>
           </div>
         </section>
 

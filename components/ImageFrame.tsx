@@ -69,7 +69,7 @@ export function ImageFrame({
 
   return (
     <span
-      className={className}
+      className={`overflow-hidden ${className}`}
       style={{
         aspectRatio: frame ? String(frame.aspectRatio) : undefined,
         backgroundColor: frame?.backgroundColor ?? DEFAULT_FRAME_BACKGROUND

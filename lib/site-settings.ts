@@ -97,8 +97,19 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   }
 
   const supabase = createPublicClient();
-  const { data, error } = await supabase.from("website_settings").select("*").eq("id", "website").maybeSingle();
+  const loadSettings = () =>
+    supabase
+      .from("website_settings")
+      .select("*")
+      .eq("id", "website")
+      .abortSignal(AbortSignal.timeout(8000))
+      .maybeSingle();
+  const { data, error } = await loadSettings();
   if (error) {
+    if (error.code === "" && /(?:fetch failed|failed to fetch|aborted)/i.test(error.message)) {
+      console.warn("Supabase is temporarily unreachable; default website settings will be used:", error.message);
+      return defaultSiteSettings;
+    }
     console.error("Failed to load website settings from Supabase:", error.message);
     throw new Error("Website settings could not be loaded.");
   }

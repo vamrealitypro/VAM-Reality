@@ -29,7 +29,7 @@ export function LiveContentSync() {
         }
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
           if (!loggedSubscriptionFailure) {
-            console.error("Supabase live content subscription failed:", error ?? status);
+            console.warn("Supabase live content subscription interrupted; Realtime will retry:", error ?? status);
             loggedSubscriptionFailure = true;
           }
         }
