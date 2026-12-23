@@ -2880,3 +2880,22 @@
     margin-left: calc(220px + (100vw - 220px - 1440px) / 2);
   }
 }
+
+.admin-shell {
+  font-family: var(--font-ui);
+}
+
+.admin-workspace {
+  padding-inline: var(--page-gutter) !important;
+}
+
+.admin-dashboard,
+.admin-topbar {
+  padding-inline: var(--content-gutter) !important;
+}
+
+.admin-mobile-bar {
+  width: min(calc(100% - (var(--page-gutter) * 2)), var(--page-max));
+  margin-inline: auto;
+  padding-inline: var(--content-gutter);
+}

@@ -76,8 +76,8 @@ export default async function HomePage() {
           )}
         </section>
 
-        <section id="work" className="container pb-12">
-          <div className="mb-[15px] flex h-[36px] items-end justify-between">
+        <section id="work" className="container home-featured-section pb-12">
+          <div className="home-featured-heading mb-4 flex min-h-[36px] items-end justify-between">
             <h2 className="text-[30px] font-semibold leading-[1.2] tracking-[-0.04em]">Featured Projects</h2>
             <Link href="/work" className="text-[16px] font-medium text-blue">View All Work →</Link>
           </div>

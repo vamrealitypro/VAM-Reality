@@ -72,10 +72,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     <>
       <Header />
       <main className="pt-5">
-        <section className="container pb-14">
+        <section className="container project-detail-container pb-14">
           <Link
             href="/work"
-            className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-blue transition hover:text-[#005ca8]"
+            className="inline-flex min-h-11 items-center gap-4 text-sm font-medium text-blue transition hover:text-[#005ca8]"
           >
             <span aria-hidden="true" className="text-lg leading-none">←</span>
             Back to Work
@@ -91,7 +91,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             galleryUrls={project.gallery_urls}
             imageFrames={project.image_frames}
             overview={
-              <aside className="site-card min-w-0 rounded-[15px] border border-border bg-white p-6 shadow-[0_4px_18px_rgba(11,19,32,0.06)] md:p-8 lg:flex lg:flex-col">
+              <aside className="site-card project-overview-card min-w-0 rounded-[15px] border border-border bg-white p-6 shadow-[0_4px_18px_rgba(11,19,32,0.06)] md:p-8 lg:flex lg:flex-col">
                 <h2 className="text-[23px] font-semibold tracking-[-0.025em] text-navy">
                   Project Overview
                 </h2>
@@ -106,7 +106,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   <dl className="mt-5 grid gap-4 border-t border-border pt-5 lg:mt-auto">
                     {category && (
                       <div className="grid grid-cols-[minmax(100px,0.55fr)_minmax(0,1fr)] items-center gap-3 text-sm">
-                        <dt className="flex items-center gap-2 text-secondary">
+                        <dt className="flex items-center gap-4 text-secondary">
                           <MetadataIcon type="category" />
                           Category
                         </dt>
@@ -115,7 +115,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                     )}
                     {project.year != null && (
                       <div className="grid grid-cols-[minmax(100px,0.55fr)_minmax(0,1fr)] items-center gap-3 text-sm">
-                        <dt className="flex items-center gap-2 text-secondary">
+                        <dt className="flex items-center gap-4 text-secondary">
                           <MetadataIcon type="year" />
                           Year
                         </dt>

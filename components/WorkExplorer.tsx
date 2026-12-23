@@ -57,7 +57,7 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
 
   return (
     <>
-      <div className="site-card work-container mt-[15px] min-h-[67px] rounded-[15px] border border-border bg-white px-[8px] py-[8px]">
+      <div className="site-card work-container mt-4 min-h-[67px] rounded-[15px] border border-border bg-white px-4 py-[8px]">
         <div className="flex min-h-[49px] flex-wrap items-center gap-[8px]">
           {filters.map((item) => (
             <button
@@ -65,7 +65,7 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
               type="button"
               aria-pressed={filter === item.category}
               onClick={() => setFilter(item.category)}
-              className={`flex h-[44px] shrink-0 items-center gap-[8px] whitespace-nowrap rounded-full border px-[16px] text-[13px] font-medium shadow-[0_2px_8px_rgba(11,19,32,0.12)] transition ${
+              className={`flex h-[44px] shrink-0 items-center gap-4 whitespace-nowrap rounded-full border px-[16px] text-[13px] font-medium shadow-[0_2px_8px_rgba(11,19,32,0.12)] transition ${
                 filter === item.category
                   ? "border-blue bg-blue text-white"
                   : "border-border bg-white text-navy hover:border-blue hover:text-blue"
@@ -80,7 +80,7 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
 
       <section
         aria-label="Selected projects"
-        className="work-container mt-[21px] grid grid-cols-1 gap-[16px] pb-[32px] md:grid-cols-2 xl:grid-cols-3"
+        className="work-container mt-6 grid grid-cols-1 gap-4 pb-[32px] md:grid-cols-2 xl:grid-cols-3"
       >
         {visible.map((project) => (
           <article
