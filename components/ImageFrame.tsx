@@ -17,6 +17,7 @@ type Props = {
   className?: string;
   imageClassName?: string;
   sizes?: string;
+  loading?: "eager" | "lazy";
   preload?: boolean;
   onError?: () => void;
   onDimensionsLoad?: (width: number, height: number) => void;
@@ -30,6 +31,7 @@ export function ImageFrame({
   className = "relative block h-full w-full overflow-hidden",
   imageClassName,
   sizes = "100vw",
+  loading,
   preload = false,
   onError,
   onDimensionsLoad
@@ -57,6 +59,7 @@ export function ImageFrame({
     sizes,
     quality: 75,
     preload,
+    loading,
     unoptimized,
     onError: handleImageError,
     onLoad: (event: SyntheticEvent<HTMLImageElement>) => {
@@ -82,6 +85,7 @@ export function ImageFrame({
           fill
           sizes={sizes}
           quality={75}
+          loading={loading}
           unoptimized={unoptimized}
           onError={handleImageError}
           className="absolute inset-0 h-full w-full scale-110 object-cover blur-[24px]"

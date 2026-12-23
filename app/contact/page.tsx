@@ -25,11 +25,16 @@ export default async function ContactPage() {
       <main className="contact-main">
         <section className="contact-container contact-hero">
           <div className="contact-hero-copy">
-            <p className="hero-eyebrow">{settings.contact_eyebrow}</p>
-            <h1 className="hero-title">{settings.contact_title}</h1>
-            <p className="hero-description">
+            <p className="hero-eyebrow mb-[12px] font-semibold uppercase tracking-[0.18em] text-secondary">
+              {settings.contact_eyebrow}
+            </p>
+            <h1 className="hero-title font-normal leading-[1.02] tracking-[-0.055em]">
+              <span className="block">{settings.contact_title}</span>
+            </h1>
+            <p className="hero-description mt-[12px] w-full max-w-full leading-[1.45] text-secondary md:w-[760px] md:max-w-none">
               {settings.contact_description}
             </p>
+            <span aria-hidden="true" className="mt-auto block h-[5px] w-[72px] rounded-full bg-blue" />
           </div>
           <ContentImage
             src={settings.contact_image_url}
@@ -37,6 +42,7 @@ export default async function ContactPage() {
             frame={imageFrame}
             className="contact-hero-media"
             sizes="(max-width: 767px) 100vw, 50vw"
+            loading="eager"
           />
         </section>
 

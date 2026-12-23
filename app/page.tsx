@@ -50,6 +50,7 @@ export default async function HomePage() {
             frame={heroImageFrame}
             className="min-h-[369px] bg-cover bg-center md:rounded-r-[18px] md:rounded-bl-none"
             sizes="(max-width: 767px) 100vw, 60vw"
+            loading="eager"
           />
         </section>
 

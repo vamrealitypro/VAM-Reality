@@ -15,6 +15,7 @@ type Props = {
   frame?: ProjectImageFrame | null;
   className: string;
   sizes?: string;
+  loading?: "eager" | "lazy";
   style?: CSSProperties;
 };
 
@@ -24,6 +25,7 @@ export function ContentImage({
   frame,
   className,
   sizes = "100vw",
+  loading,
   style
 }: Props) {
   const imageRef = useRef<HTMLDivElement>(null);
@@ -72,6 +74,7 @@ export function ContentImage({
           frame={renderedFrame}
           className="absolute inset-0"
           sizes={sizes}
+          loading={loading}
         />
       )}
     </div>

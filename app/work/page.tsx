@@ -34,6 +34,7 @@ export default async function WorkPage() {
             frame={imageFrame}
             className="work-intro-media min-h-[252px] rounded-b-[16px] bg-cover bg-center md:rounded-r-[16px] md:rounded-bl-none"
             sizes="(max-width: 767px) 100vw, 60vw"
+            loading="eager"
           />
         </section>
         <WorkExplorer projects={projects} />

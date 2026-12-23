@@ -34,6 +34,7 @@ export default async function ServicesPage() {
             frame={imageFrame}
             className="services-intro-media min-h-[263px] rounded-b-[16px] bg-cover bg-center md:rounded-r-[16px] md:rounded-bl-none"
             sizes="(max-width: 767px) 100vw, 60vw"
+            loading="eager"
           />
         </section>
 

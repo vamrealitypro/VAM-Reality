@@ -10,6 +10,8 @@ const initialState: InquiryActionState = {
   errors: {}
 };
 
+const inquiryEmail = "info@vamreality.pro";
+
 type FieldErrors = {
   name?: string;
   email?: string;
@@ -20,6 +22,7 @@ type FieldErrors = {
 export function ContactForm() {
   const [state, formAction, pending] = useActionState(submitInquiry, initialState);
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [emailNotice, setEmailNotice] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -51,11 +54,38 @@ export function ContactForm() {
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    if (!validate(event.currentTarget)) event.preventDefault();
+    const form = event.currentTarget;
+    if (!validate(form)) {
+      event.preventDefault();
+      return;
+    }
+
+    const data = new FormData(form);
+    const name = String(data.get("name") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    const company = String(data.get("company") ?? "").trim();
+    const projectType = String(data.get("project_type") ?? "").trim();
+    const brief = String(data.get("brief") ?? "").trim();
+    const body = [
+      `Name: ${name}`,
+      `Email: ${email}`,
+      `Company: ${company || "Not provided"}`,
+      `Project Type: ${projectType}`,
+      "",
+      "Project Brief:",
+      brief
+    ].join("\n");
+    const mailto = `mailto:${inquiryEmail}?subject=${encodeURIComponent(
+      `New project inquiry: ${projectType}`
+    )}&body=${encodeURIComponent(body)}`;
+
+    window.open(mailto, "_blank");
+    setEmailNotice(true);
   }
 
   function clearError(field: keyof FieldErrors) {
     setErrors((current) => ({ ...current, [field]: undefined }));
+    setEmailNotice(false);
   }
 
   return (
@@ -99,7 +129,12 @@ export function ContactForm() {
 
         <label htmlFor="contact-company">
           <span>Company</span>
-          <input id="contact-company" name="company" placeholder="Your company or organization" />
+          <input
+            id="contact-company"
+            name="company"
+            placeholder="Your company or organization"
+            onChange={() => setEmailNotice(false)}
+          />
         </label>
 
         <label htmlFor="contact-project-type">
@@ -141,8 +176,14 @@ export function ContactForm() {
       </div>
 
       <div className="contact-form-status" role="status" aria-live="polite">
-        {state.message && (
-          <p className={state.ok ? "contact-success" : "contact-error"}>{state.message}</p>
+        {emailNotice && (
+          <p className="contact-success">
+            Your email app should open with your inquiry. Send it to{" "}
+            <a href={`mailto:${inquiryEmail}`}>{inquiryEmail}</a> to complete your message.
+          </p>
+        )}
+        {state.message && !state.ok && (
+          <p className="contact-error">{state.message}</p>
         )}
       </div>
 
