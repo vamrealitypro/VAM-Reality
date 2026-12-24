@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ImageFrame } from "@/components/ImageFrame";
+import { ProjectCard } from "@/components/ProjectCard";
 import type { Project } from "@/lib/types";
 
 type FilterIconName = "all" | "music" | "layers" | "screen" | "gear";
@@ -79,50 +78,11 @@ export function WorkExplorer({ projects }: { projects: Project[] }) {
       </div>
 
       <section
+        id="project-gallery"
         aria-label="Selected projects"
-        className="work-container mt-6 grid grid-cols-1 gap-4 pb-[32px] md:grid-cols-2 xl:grid-cols-3"
+        className="work-container project-card-grid mt-6 pb-[32px]"
       >
-        {visible.map((project) => (
-          <article
-            key={project.id}
-            className={`site-card group relative overflow-hidden rounded-[15px] ${project.image_frames?.cover ? "" : "h-[225px]"}`}
-            style={project.image_frames?.cover
-              ? { aspectRatio: String(project.image_frames.cover.aspectRatio) }
-              : undefined}
-          >
-            <Link href={`/work/${encodeURIComponent(project.slug)}`} className="relative block h-full" aria-label={`View ${project.title}`}>
-              {project.cover_url ? (
-                <ImageFrame
-                  src={project.cover_url}
-                  alt={`${project.title} — ${project.display_category ?? project.category}`}
-                  frame={project.image_frames?.cover}
-                  className="absolute inset-0"
-                  sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 534px"
-                />
-              ) : (
-                <span className="absolute inset-0 bg-slate-200" aria-hidden="true" />
-              )}
-              <div className="absolute inset-x-0 bottom-0 h-[105px] bg-gradient-to-t from-navy/90 to-transparent" />
-              <div className="absolute bottom-[18px] left-[20px] right-[70px] z-10 text-white">
-                <h2 className="line-clamp-2 break-words text-[clamp(16px,5vw,21px)] font-semibold leading-[1.1]">{project.title}</h2>
-                <div className="mt-[8px] flex flex-wrap items-center gap-[8px] text-[13px] leading-[1.2]">
-                  <span aria-hidden="true" className="text-[15px]">
-                    {project.category === "Concerts" ? "♫" : project.category === "Projection Mapping" ? "▧" : project.category === "Technical Production" ? "⚙" : "◇"}
-                  </span>
-                  <span>{project.display_category ?? project.category}</span>
-                  <span aria-hidden="true" className="h-[12px] w-px bg-white/55" />
-                  {project.services && <span>{project.services}</span>}
-                </div>
-              </div>
-              <span
-                aria-hidden="true"
-                className="absolute bottom-[16px] right-[16px] z-10 grid h-[33px] w-[33px] place-items-center rounded-full bg-white text-[20px] text-blue"
-              >
-                →
-              </span>
-            </Link>
-          </article>
-        ))}
+        {visible.map((project) => <ProjectCard key={project.id} project={project} />)}
         {visible.length === 0 && (
           <p className="site-card col-span-full rounded-[14px] border border-border bg-white px-5 py-8 text-center text-secondary">
             No published projects are available yet.

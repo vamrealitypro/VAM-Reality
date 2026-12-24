@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { saveSettings } from "@/app/admin/actions";
 import { createClient } from "@/lib/supabase/client";
+import { ImageFrame } from "@/components/ImageFrame";
 import { ImageCropperModal } from "@/components/ImageCropperModal";
 import { ProjectImageFrameEditor } from "@/components/ProjectImageFrameEditor";
 import { RefreshRetryButton } from "@/components/RouteRecovery";
@@ -109,7 +110,7 @@ function ImageField({
     {cropFile && (
       <ImageCropperModal
         file={cropFile}
-        aspect={name === "hero_image_url" || name.endsWith("_image_url") ? 16 / 9 : 4 / 3}
+        aspect={aspectRatio}
         onCancel={() => setCropFile(null)}
         onApply={(file) => {
           setCropFile(null);
@@ -125,8 +126,18 @@ function ImageField({
         <input name={name} value={value} onChange={(event) => { onChange(event.target.value); setBroken(false); }} placeholder="/assets/image.jpg or https://..." />
       </label>
       {value && (
-        <div className={`admin-settings-image-preview${broken ? " broken" : ""}`}>
-          {!broken ? <img src={value} alt="" onError={() => setBroken(true)} /> : <span>Image unavailable</span>}
+        <div className={`admin-settings-image-preview${broken ? " broken" : ""}`} style={{ aspectRatio: String(aspectRatio) }}>
+          {!broken ? (
+            <ImageFrame
+              src={value}
+              alt=""
+              frame={frame}
+              fallbackObjectPosition="center"
+              className="relative block h-full w-full overflow-hidden"
+              sizes="400px"
+              onError={() => setBroken(true)}
+            />
+          ) : <span>Image unavailable</span>}
         </div>
       )}
         <button type="button" className="admin-image-frame-open" disabled={!value} onClick={() => setFrameEditorOpen(true)}>
@@ -188,8 +199,23 @@ export function AdminSettingsForm({ settings, status, statusType, loadError = fa
         event.returnValue = "";
       }
     };
+    const guardInternalNavigation = (event: MouseEvent) => {
+      if (formRef.current?.dataset.dirty !== "true" || !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!link) return;
+      const destination = new URL(link.href, window.location.href);
+      if (destination.href === window.location.href || destination.origin !== window.location.origin) return;
+      if (!window.confirm("You have unsaved settings. Leave this page without saving?")) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
     window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
+    document.addEventListener("click", guardInternalNavigation, true);
+    return () => {
+      window.removeEventListener("beforeunload", handler);
+      document.removeEventListener("click", guardInternalNavigation, true);
+    };
   }, []);
 
   useEffect(() => {
@@ -277,8 +303,8 @@ export function AdminSettingsForm({ settings, status, statusType, loadError = fa
         {status && <div className={`admin-settings-status ${statusType}`} role="status">{status}</div>}
         {loadError && <RefreshRetryButton label="Retry loading settings" />}
 
-        <section className="admin-settings-card">
-          <h2>Company Information</h2>
+        <details className="admin-settings-card admin-settings-category" open>
+          <summary><strong>General</strong><span>Company identity and contact information</span></summary>
           <div className="admin-settings-grid">
             <label><span>Logo text</span><input name="logo_text" defaultValue={text(settings, "logo_text", "VAM")} /></label>
             <label><span>Company name</span><input name="company_name" defaultValue={text(settings, "company_name", "VAM")} /></label>
@@ -287,10 +313,10 @@ export function AdminSettingsForm({ settings, status, statusType, loadError = fa
             <label><span>Booking email</span><input type="email" name="booking_email" defaultValue={text(settings, "booking_email")} /></label>
             <label><span>Footer text</span><input name="footer_text" defaultValue={text(settings, "footer_text")} /></label>
           </div>
-        </section>
+        </details>
 
-        <section className="admin-settings-card">
-          <h2>Homepage Content</h2>
+        <details className="admin-settings-card admin-settings-category">
+          <summary><strong>Homepage</strong><span>Homepage hero copy, image and call to action</span></summary>
           <div className="admin-settings-grid">
             <label><span>Hero eyebrow</span><input name="hero_eyebrow" defaultValue={text(settings, "hero_eyebrow")} /></label>
             <label><span>Hero CTA text</span><input name="hero_cta_text" defaultValue={text(settings, "hero_cta_text")} /></label>
@@ -310,10 +336,10 @@ export function AdminSettingsForm({ settings, status, statusType, loadError = fa
             />
             <label><span>Homepage CTA URL</span><input name="hero_cta_url" defaultValue={text(settings, "hero_cta_url")} /></label>
           </div>
-        </section>
+        </details>
 
-        <section className="admin-settings-card">
-          <h2>Page Hero Content</h2>
+        <details className="admin-settings-card admin-settings-category">
+          <summary><strong>Page Hero Content</strong><span>Work, Services, About and Contact page content</span></summary>
           <div className="admin-settings-page-heroes">
             {pageHeroes.map(([label, key]) => (
               <details key={key} open={key === "work"}>
@@ -462,24 +488,38 @@ export function AdminSettingsForm({ settings, status, statusType, loadError = fa
               </details>
             ))}
           </div>
-        </section>
+        </details>
 
-        <section className="admin-settings-card">
-          <h2>Contact and Location</h2>
+        <details className="admin-settings-card admin-settings-category">
+          <summary><strong>Contact &amp; Location</strong><span>Address and business hours</span></summary>
           <div className="admin-settings-grid">
             <label><span>Address line 1</span><input name="address_line1" defaultValue={text(settings, "address_line1")} /></label>
             <label><span>Address line 2</span><input name="address_line2" defaultValue={text(settings, "address_line2")} /></label>
             <label><span>Country</span><input name="country" defaultValue={text(settings, "country")} /></label>
             <label><span>Business-hours days</span><input name="hours_days" defaultValue={text(settings, "hours_days")} /></label>
             <label className="full"><span>Business-hours time</span><input name="hours_time" defaultValue={text(settings, "hours_time")} /></label>
+          </div>
+        </details>
+
+        <details className="admin-settings-card admin-settings-category">
+          <summary><strong>Social Links</strong><span>Public social profile URLs</span></summary>
+          <div className="admin-settings-grid">
             <label><span>Instagram URL</span><input name="instagram" defaultValue={text(social, "instagram")} /></label>
             <label><span>LinkedIn URL</span><input name="linkedin" defaultValue={text(social, "linkedin")} /></label>
             <label><span>X URL</span><input name="x" defaultValue={text(social, "x")} /></label>
           </div>
-        </section>
+        </details>
 
-        <section className="admin-settings-card">
-          <h2>Advanced Content</h2>
+        <details className="admin-settings-card admin-settings-category">
+          <summary><strong>SEO</strong><span>Page title and search description</span></summary>
+          <div className="admin-settings-grid">
+            <label className="full"><span>SEO title</span><input name="seo_title" defaultValue={text(settings, "seo_title")} /></label>
+            <label className="full"><span>SEO description</span><textarea name="seo_description" rows={3} defaultValue={text(settings, "seo_description")} /></label>
+          </div>
+        </details>
+
+        <details className="admin-settings-card admin-settings-category">
+          <summary><strong>Advanced</strong><span>Navigation configuration and structured content</span></summary>
           {[
             ["navigation_labels", "Navigation labels", {}, 5]
           ].map(([name, label, fallback, rows]) => (
@@ -489,11 +529,7 @@ export function AdminSettingsForm({ settings, status, statusType, loadError = fa
               {jsonErrors[String(name)] && <small>{jsonErrors[String(name)]}</small>}
             </label>
           ))}
-          <div className="admin-settings-grid">
-            <label className="full"><span>SEO title</span><input name="seo_title" defaultValue={text(settings, "seo_title")} /></label>
-            <label className="full"><span>SEO description</span><textarea name="seo_description" rows={3} defaultValue={text(settings, "seo_description")} /></label>
-          </div>
-        </section>
+        </details>
 
         <div className="admin-settings-footer">
           <button type="submit" disabled={submitting} className="admin-settings-save">{submitting ? "Saving…" : "Save Changes"}</button>

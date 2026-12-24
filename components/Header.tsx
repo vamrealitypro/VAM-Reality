@@ -5,20 +5,22 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const links = [
-  { href: "/work", label: "Work" },
-  { href: "/services", label: "Services" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" }
+  { href: "/", label: "Home", mobileOnly: true },
+  { href: "/work", label: "Work", mobileOnly: false },
+  { href: "/services", label: "Services", mobileOnly: false },
+  { href: "/about", label: "About", mobileOnly: false },
+  { href: "/contact", label: "Contact", mobileOnly: false }
 ];
 
 export function Header({ navigationLabels }: { navigationLabels?: Record<string, string> }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const labels = navigationLabels ?? {};
   const localizedLinks = links.map((link) => ({
     ...link,
-    label: labels[link.href.slice(1)] ?? link.label
+    label: link.href === "/" ? link.label : labels[link.href.slice(1)] ?? link.label
   }));
 
   useEffect(() => {
@@ -48,19 +50,29 @@ export function Header({ navigationLabels }: { navigationLabels?: Record<string,
     setOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    const updateScrollState = () => setScrolled(window.scrollY > 8);
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollState);
+  }, []);
+
   return (
-    <header ref={headerRef} className="site-header sticky top-[9px] z-50 mx-auto mt-[9px] h-[59px] rounded-[15px] border border-border bg-white shadow-[0_8px_24px_rgba(11,19,32,0.12)]">
-      <div className="flex h-full items-center px-4 sm:px-6 lg:px-9">
-        <Link href="/" className="flex h-full items-center" aria-label="VAM home">
+    <header
+      ref={headerRef}
+      className={`site-header sticky top-[9px] z-50 mx-auto mt-[9px]${scrolled ? " is-scrolled" : ""}`}
+    >
+      <div className="site-header-inner">
+        <Link href="/" className="site-header-logo" aria-label="VAM home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/assets/vam-logo-black.svg"
             alt="VAM"
-            className="h-9 w-auto sm:h-10"
+            className="site-header-logo-image"
           />
         </Link>
         <button
-          className="ml-auto grid h-11 w-11 place-items-center rounded-full border border-border bg-white md:hidden"
+          className="site-header-toggle"
           type="button"
           aria-label={open ? "Close navigation" : "Open navigation"}
           aria-expanded={open}
@@ -72,7 +84,7 @@ export function Header({ navigationLabels }: { navigationLabels?: Record<string,
         <nav
           id="site-navigation"
           aria-label="Main navigation"
-          className={`${open ? "flex" : "hidden"} absolute left-0 right-0 top-[68px] flex-col gap-2 border-b border-border bg-white p-4 md:absolute md:left-1/2 md:right-auto md:top-auto md:flex md:-translate-x-1/2 md:flex-row md:gap-12 md:border-0 md:bg-transparent md:p-0`}
+          className={`site-navigation${open ? " is-open" : ""}`}
         >
           {localizedLinks.map((link) => (
             <Link
@@ -82,16 +94,30 @@ export function Header({ navigationLabels }: { navigationLabels?: Record<string,
               aria-current={
                 pathname === link.href || pathname.startsWith(`${link.href}/`) ? "page" : undefined
               }
-              className={
-                pathname === link.href || pathname.startsWith(`${link.href}/`)
-                  ? "relative px-0 py-2 text-[18px] font-medium text-blue after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-blue"
-                  : "px-0 py-2 text-[18px] font-medium text-navy transition hover:text-blue"
-              }
+              className={`site-navigation-link${
+                pathname === link.href || pathname.startsWith(`${link.href}/`) ? " is-active" : ""
+              }${link.mobileOnly ? " site-navigation-mobile-only" : ""}`}
             >
               {link.label}
             </Link>
           ))}
+          <Link
+            href="/contact#project-inquiry"
+            className="site-navigation-mobile-cta"
+            onClick={() => setOpen(false)}
+          >
+            <span>Start a Project</span>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 16 16 4M8 4h8v8" />
+            </svg>
+          </Link>
         </nav>
+        <Link className="site-header-cta" href="/contact#project-inquiry">
+          <span>Start a Project</span>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 16 16 4M8 4h8v8" />
+          </svg>
+        </Link>
       </div>
     </header>
   );

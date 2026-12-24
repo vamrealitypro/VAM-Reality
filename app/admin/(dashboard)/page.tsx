@@ -9,12 +9,18 @@ export default async function AdminDashboard() {
         inquiryCount={0}
         inquiryDates={[]}
         asOf={new Date().toISOString()}
+        displayName="Admin"
         loadError="Supabase is not fully configured. Set the project URL and anon key to load live dashboard data."
       />
     );
   }
 
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const metadata = user?.user_metadata;
+  const displayName = [metadata?.full_name, metadata?.name, metadata?.display_name]
+    .find((value): value is string => typeof value === "string" && value.trim().length > 0)
+    ?.trim() ?? "Admin";
   const asOf = new Date();
   const yearAgo = new Date(Date.UTC(asOf.getUTCFullYear(), asOf.getUTCMonth() - 11, 1));
   const [projectsResult, inquiryCountResult, inquiryDatesResult] = await Promise.all([
@@ -40,6 +46,7 @@ export default async function AdminDashboard() {
         inquiryCount={0}
         inquiryDates={[]}
         asOf={asOf.toISOString()}
+        displayName={displayName}
         loadError={`Unable to load live dashboard data: ${errors.join("; ")}`}
       />
     );
@@ -51,6 +58,7 @@ export default async function AdminDashboard() {
       inquiryCount={inquiryCountResult.count ?? 0}
       inquiryDates={(inquiryDatesResult.data ?? []).map((inquiry) => inquiry.created_at)}
       asOf={asOf.toISOString()}
+      displayName={displayName}
     />
   );
 }

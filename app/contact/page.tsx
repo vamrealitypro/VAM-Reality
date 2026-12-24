@@ -3,7 +3,7 @@ import { Footer } from "@/components/Footer";
 import { ContactForm } from "@/components/ContactForm";
 import { connection } from "next/server";
 import { getSiteSettings } from "@/lib/site-settings";
-import { ContentImage } from "@/components/ContentImage";
+import { PageHero } from "@/components/PageHero";
 
 function ContactIcon({ name }: { name: "email" | "phone" | "booking" }) {
   if (name === "email") {
@@ -23,31 +23,26 @@ export default async function ContactPage() {
     <>
       <Header navigationLabels={settings.navigation_labels as Record<string, string>} />
       <main className="contact-main">
-        <section className="contact-container contact-hero">
-          <div className="contact-hero-copy">
-            <p className="hero-eyebrow mb-[12px] font-semibold uppercase tracking-[0.18em] text-secondary">
-              {settings.contact_eyebrow}
-            </p>
-            <h1 className="hero-title font-normal leading-[1.02] tracking-[-0.055em]">
-              <span className="block">{settings.contact_title}</span>
-            </h1>
-            <p className="hero-description mt-[12px] w-full max-w-full leading-[1.45] text-secondary md:w-[760px] md:max-w-none">
-              {settings.contact_description}
-            </p>
-            <span aria-hidden="true" className="mt-auto block h-[5px] w-[72px] rounded-full bg-blue" />
-          </div>
-          <ContentImage
-            src={settings.contact_image_url}
-            alt="Immersive live-event stage with blue LED visuals and audience"
-            frame={imageFrame}
-            className="contact-hero-media"
-            sizes="(max-width: 767px) 100vw, 50vw"
-            loading="eager"
-          />
-        </section>
+        <PageHero
+          id="contact-hero"
+          eyebrow={settings.contact_eyebrow}
+          fallbackEyebrow="GET IN TOUCH"
+          title={settings.contact_title}
+          fallbackTitle={["Let’s Create", "Together"]}
+          description={settings.contact_description}
+          fallbackDescription="Have a project in mind? Share your vision with our team and let’s create an extraordinary experience together."
+          buttonText=""
+          fallbackButtonText="Start a Project"
+          buttonHref="#project-inquiry"
+          fallbackButtonHref="#project-inquiry"
+          image={settings.contact_image_url}
+          imageAlt="Immersive live-event stage with blue LED visuals and audience"
+          imageFrame={imageFrame}
+          sizes="(max-width: 767px) 100vw, 60vw"
+        />
 
         <section className="contact-container contact-layout">
-          <div className="site-card contact-form-card">
+          <div id="project-inquiry" className="site-card contact-form-card">
             <h2>Start a Project</h2>
             <p>Tell us about your idea, and our team will get back to you shortly.</p>
             <ContactForm />

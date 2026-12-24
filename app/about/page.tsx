@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { AboutFeature } from "@/lib/site-settings";
 import { ContentImage } from "@/components/ContentImage";
+import { PageHero } from "@/components/PageHero";
 
 function FeatureIcon({ name }: { name: AboutFeature["icon"] }) {
   if (name === "layers") {
@@ -24,43 +25,51 @@ export default async function AboutPage() {
   const storyImageUrl = settings.about_story_image_url || settings.about_image_url;
   const heroImageFrame = settings.content_image_frames.about_image_url;
   const storyImageFrame = settings.content_image_frames.about_story_image_url;
+  const storyTitle = settings.about_story_title || "Driven by Creativity. Powered by Technology.";
+  const storyTitleBreak = storyTitle.indexOf(". ");
+  const storyTitleLines = storyTitleBreak >= 0
+    ? [storyTitle.slice(0, storyTitleBreak + 1), storyTitle.slice(storyTitleBreak + 2)]
+    : [storyTitle];
+  const storyBody = typeof settings.about_story_body === "string" ? settings.about_story_body : "";
+  const [storyIntroduction = "", ...storyDetails] = storyBody.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
   return (
     <>
       <Header navigationLabels={settings.navigation_labels as Record<string, string>} />
       <main className="pt-[20px]">
-        <section
-          className="about-container about-hero grid min-h-[252px] md:grid-cols-[31.5%_68.5%]"
-        >
-          <div className="about-copy flex flex-col px-[40px] py-[24px]">
-            <p className="hero-eyebrow mb-[12px] font-semibold uppercase tracking-[0.18em] text-secondary">{settings.about_eyebrow}</p>
-            <h1 className="hero-title font-normal leading-[1.02] tracking-[-0.055em]">
-              <span className="block">{settings.about_title}</span>
-            </h1>
-            <p className="hero-description mt-[12px] w-full max-w-full leading-[1.45] text-secondary md:w-[760px] md:max-w-none">
-              {settings.about_description}
-            </p>
-            <span className="mt-auto block h-[5px] w-[72px] rounded-full bg-blue" />
-          </div>
-          <ContentImage
-            src={settings.about_image_url}
-            alt="Immersive blue event stage with LED screens and audience"
-            frame={heroImageFrame}
-            className="about-intro-media min-h-[252px] rounded-b-[16px] bg-cover bg-center md:rounded-r-[16px] md:rounded-bl-none"
-            sizes="(max-width: 767px) 100vw, 60vw"
-            loading="eager"
-          />
-        </section>
+        <PageHero
+          id="about-hero"
+          eyebrow={settings.about_eyebrow}
+          fallbackEyebrow="ABOUT VAM"
+          title={settings.about_title}
+          fallbackTitle={["Behind the", "Experience"]}
+          description={settings.about_description}
+          fallbackDescription="Meet the creative minds and technical experts who transform ambitious ideas into unforgettable live experiences."
+          buttonText=""
+          fallbackButtonText="Discover Our Story"
+          buttonHref="#our-story"
+          fallbackButtonHref="#our-story"
+          image={settings.about_image_url}
+          imageAlt="Immersive blue event stage with LED screens and audience"
+          imageFrame={heroImageFrame}
+        />
 
-        <section className="about-container about-story">
+        <section id="our-story" className="about-container about-story">
           <div className="about-story-copy">
-            <p className="about-eyebrow">OUR STORY</p>
-            <h2>{settings.about_story_title}</h2>
-            <p>{settings.about_story_body}</p>
+            <p className="about-eyebrow"><span>OUR STORY</span></p>
+            <h2>{storyTitleLines.map((line) => <span key={line}>{line}</span>)}</h2>
+            <p className="about-story-intro">{storyIntroduction}</p>
+            {storyDetails.length > 0 && (
+              <details className="about-story-details">
+                <summary>More about VAM</summary>
+                <p>{storyDetails.join("\n\n")}</p>
+              </details>
+            )}
+            <hr className="about-story-divider" />
             <div className="about-stats">
               {stats.map(([number, label]) => (
                 <div key={label}>
                   <strong>{number}</strong>
-                  <span>{label}</span>
+                  <span>{label.toLowerCase().replace(/\b[a-z]/g, (letter) => letter.toUpperCase())}</span>
                 </div>
               ))}
             </div>
@@ -76,26 +85,39 @@ export default async function AboutPage() {
 
         <section className="about-container about-features">
           {configuredFeatures.map((feature) => (
-            <article key={feature.title} className="site-card about-feature-card">
+            <article key={feature.title} className="about-feature-card">
+              <Link
+                href="/services"
+                className="about-feature-image-link"
+                aria-label={`Explore ${feature.title}`}
+              >
+                <ContentImage
+                  src={feature.image}
+                  alt={feature.alt}
+                  frame={feature.image_frame}
+                  className="about-feature-image"
+                  sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 33vw"
+                />
+              </Link>
               <div className="about-feature-copy">
-                <div className="about-feature-title">
+                <Link
+                  href="/services"
+                  className="about-feature-title"
+                  aria-label={`Explore ${feature.title}`}
+                >
                   <span><FeatureIcon name={feature.icon} /></span>
                   <h2>{feature.title}</h2>
-                </div>
+                  <svg className="about-feature-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M7 17 17 7M7 7h10v10" />
+                  </svg>
+                </Link>
                 <p>
                   {Array.isArray(feature.description)
                     ? feature.description.map((line) => <span key={line}>{line}<br /></span>)
                     : feature.description}
                 </p>
-                <Link href="/services">Learn More →</Link>
+                <div className="about-feature-divider" aria-hidden="true" />
               </div>
-              <ContentImage
-                src={feature.image}
-                alt={feature.alt}
-                frame={feature.image_frame}
-                className="about-feature-image"
-                sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 20vw"
-              />
             </article>
           ))}
         </section>

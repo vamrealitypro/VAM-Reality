@@ -6,6 +6,23 @@ import { connection } from "next/server";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getServices } from "@/lib/services";
 import { ContentImage } from "@/components/ContentImage";
+import { PageHero } from "@/components/PageHero";
+
+function CapabilityList({ items }: { items: string[] }) {
+  return (
+    <ul>
+      {items.map((capability) => (
+        <li key={capability}>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.25" />
+            <path d="m5 8 2 2 4-4" />
+          </svg>
+          <span>{capability}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default async function ServicesPage() {
   await connection();
@@ -15,30 +32,24 @@ export default async function ServicesPage() {
     <>
       <Header navigationLabels={settings.navigation_labels as Record<string, string>} />
       <main className="pt-[20px]">
-        <section
-          className="services-container services-hero grid min-h-[263px] md:grid-cols-[31.5%_68.5%]"
-        >
-          <div className="services-copy flex flex-col px-[40px] py-[24px]">
-            <p className="hero-eyebrow mb-[12px] font-semibold uppercase tracking-[0.18em] text-secondary">{settings.services_eyebrow}</p>
-            <h1 className="hero-title font-normal leading-[1.02] tracking-[-0.055em]">
-              <span className="block">{settings.services_title}</span>
-            </h1>
-            <p className="hero-description mt-[12px] w-full max-w-full leading-[1.45] text-secondary md:w-[760px] md:max-w-none">
-              {settings.services_description}
-            </p>
-            <span className="mt-auto block h-[5px] w-[72px] rounded-full bg-blue" />
-          </div>
-          <ContentImage
-            src={settings.services_image_url}
-            alt="Blue-lit immersive event stage with LED screens"
-            frame={imageFrame}
-            className="services-intro-media min-h-[263px] rounded-b-[16px] bg-cover bg-center md:rounded-r-[16px] md:rounded-bl-none"
-            sizes="(max-width: 767px) 100vw, 60vw"
-            loading="eager"
-          />
-        </section>
+        <PageHero
+          id="services-hero"
+          eyebrow={settings.services_eyebrow}
+          fallbackEyebrow="OUR SERVICES"
+          title={settings.services_title}
+          fallbackTitle={["From Concept", "to Execution"]}
+          description={settings.services_description}
+          fallbackDescription="From creative direction and content production to projection mapping and technical execution, we deliver complete experiences."
+          buttonText=""
+          fallbackButtonText="Explore Services"
+          buttonHref="#services-list"
+          fallbackButtonHref="#services-list"
+          image={settings.services_image_url}
+          imageAlt="Blue-lit immersive event stage with LED screens"
+          imageFrame={imageFrame}
+        />
 
-        <section className="services-container services-section">
+        <section id="services-list" className="services-container services-section">
           <div className="services-section-heading">
             <div>
               <h2>{settings.services_section_title}</h2>
@@ -47,33 +58,55 @@ export default async function ServicesPage() {
             <p>{settings.services_section_description}</p>
           </div>
 
-          <div className="services-grid">
-            {siteServices.map((service) => (
-              <article key={service.id} className="site-card service-card">
-                <ContentImage
-                  src={service.image_url}
-                  alt={`${service.title} cover`}
-                  frame={service.image_frame}
-                  className={`service-card-image${service.image_url ? "" : " empty"}`}
-                  sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 33vw"
-                />
-                <div className="service-card-content">
-                  <div className="service-card-title">
-                    <span className="service-card-icon"><ServiceIcon service={service} /></span>
-                    <h3>{service.title}</h3>
+          <div className="service-overview-grid">
+            {siteServices.map((service, index) => (
+              <article id={`service-${service.id}`} key={service.id} className="service-overview-card">
+                <div className="service-overview-media">
+                  <ContentImage
+                    src={service.image_url}
+                    alt={`${service.title} cover`}
+                    frame={service.image_frame}
+                    className={`service-overview-image${service.image_url ? "" : " empty"}`}
+                    sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 25vw"
+                  />
+                </div>
+                <div className="service-overview-content">
+                  <div className="service-overview-heading">
+                    <span className="service-overview-icon"><ServiceIcon service={service} /></span>
+                    <h3 className="service-overview-title">{service.title}</h3>
                   </div>
-                  <p>{service.description}</p>
-                  {service.capabilities.length > 0 && (
-                    <ul className="service-card-capabilities">
-                      {service.capabilities.map((capability) => <li key={capability}>{capability}</li>)}
-                    </ul>
-                  )}
+                  <p className="service-overview-description">{service.description}</p>
+                  <hr className="service-overview-divider" />
+                  <div className="service-overview-capabilities">
+                    <div className="service-overview-capabilities-desktop">
+                      <h4>Capabilities</h4>
+                      <CapabilityList items={service.capabilities} />
+                    </div>
+                    <details
+                      className="service-overview-mobile-accordion"
+                      open={index === 0}
+                    >
+                      <summary>
+                        <span>Capabilities</span>
+                        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                          <path d="m5 7.5 5 5 5-5" />
+                        </svg>
+                      </summary>
+                      <div className="service-overview-accordion-content">
+                        <CapabilityList items={service.capabilities} />
+                      </div>
+                    </details>
+                  </div>
+                  <hr className="service-overview-divider service-overview-bottom-divider" />
                   <Link
-                    href="/contact"
-                    aria-label={`Start a project about ${service.title}`}
-                    className="service-card-arrow"
+                    href={`/services#service-${service.id}`}
+                    aria-label={`Explore ${service.title} service`}
+                    className="service-overview-cta"
                   >
-                    →
+                    <span>Explore Service</span>
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M4 16 16 4M8 4h8v8" />
+                    </svg>
                   </Link>
                 </div>
               </article>

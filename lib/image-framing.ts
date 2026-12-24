@@ -52,6 +52,7 @@ export type FrameCenter = {
 
 export const MIN_IMAGE_ZOOM = 0.25;
 export const MAX_IMAGE_ZOOM = 4;
+export const PROJECT_CARD_ASPECT_RATIO = 16 / 9;
 export const DEFAULT_FRAME_BACKGROUND = "#0b1320";
 const MAX_IMAGE_DIMENSION = 100_000;
 const MAX_IMAGE_PIXELS = 100_000_000;
@@ -74,6 +75,22 @@ export function getFrameCenter(frame: ProjectImageFrame): FrameCenter {
     x: frame.crop.x + frame.crop.width / 2,
     y: frame.crop.y + frame.crop.height / 2
   };
+}
+
+export function getProjectImageFrameAtAspectRatio(
+  frame: ProjectImageFrame,
+  aspectRatio: number
+): ProjectImageFrame {
+  if (Math.abs(frame.aspectRatio - aspectRatio) < 0.0001) return frame;
+  return createProjectImageFrame(
+    frame.sourceWidth,
+    frame.sourceHeight,
+    aspectRatio,
+    frame.zoom,
+    getFrameCenter(frame),
+    frame.backgroundMode,
+    frame.backgroundColor
+  );
 }
 
 export function createProjectImageFrame(

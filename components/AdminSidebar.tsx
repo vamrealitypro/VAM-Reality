@@ -40,29 +40,72 @@ function Nav({ pathname, onNavigate }: { pathname: string; onNavigate?: () => vo
   );
 }
 
-export function AdminSidebar() {
+type AdminSidebarProps = {
+  displayName: string;
+  email: string;
+  inquiryCount: number;
+};
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("") || "AD";
+}
+
+function NotificationLink({ count }: { count: number }) {
+  return (
+    <Link href="/admin/inquiries" className="admin-notification-link" aria-label={count > 0 ? `${count} new inquiries` : "Inquiries"}>
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+        <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+      </svg>
+      {count > 0 && <span className="admin-notification-count">{count > 99 ? "99+" : count}</span>}
+    </Link>
+  );
+}
+
+export function AdminSidebar({ displayName, email, inquiryCount }: AdminSidebarProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const mobileNavRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    const closeOnOutsideClick = (event: PointerEvent) => {
-      if (event.target instanceof Node && !mobileNavRef.current?.contains(event.target)) {
+      if (event.key === "Escape") {
         setOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    const trapTab = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || !drawerRef.current) return;
+      const focusable = Array.from(drawerRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      ));
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
     window.addEventListener("keydown", closeOnEscape);
-    document.addEventListener("pointerdown", closeOnOutsideClick);
+    window.addEventListener("keydown", trapTab);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", closeOnEscape);
-      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      window.removeEventListener("keydown", trapTab);
     };
   }, [open]);
 
@@ -70,13 +113,17 @@ export function AdminSidebar() {
     setOpen(false);
   }, [pathname]);
 
+  function closeMenu() {
+    setOpen(false);
+    menuButtonRef.current?.focus();
+  }
+
   return (
     <>
       <aside className="admin-sidebar">
         <Link href="/admin" className="admin-brand" aria-label="VAM admin dashboard">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/vam-logo-white.svg" alt="VAM" />
-          <small>Multimedia Design &amp; Execution Studio</small>
         </Link>
         <Nav pathname={pathname} />
         <form action={signOut} className="admin-sidebar-signout-form">
@@ -84,24 +131,30 @@ export function AdminSidebar() {
         </form>
       </aside>
 
-      <div ref={mobileNavRef} className={`admin-mobile-bar${open ? " menu-open" : ""}`}>
-        <Link href="/admin" className="admin-mobile-brand" aria-label="VAM admin dashboard">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/vam-logo-black.svg" alt="VAM" />
-        </Link>
-        <button type="button" className="admin-mobile-menu" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="admin-mobile-drawer" aria-label={open ? "Close admin menu" : "Open admin menu"}>
-          {open ? (
-            <span aria-hidden="true">×</span>
-          ) : (
+      <div className={`admin-mobile-bar${open ? " menu-open" : ""}`}>
+        <button ref={menuButtonRef} type="button" className="admin-mobile-menu" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="admin-mobile-drawer" aria-label={open ? "Close admin menu" : "Open admin menu"}>
+          {open ? <span aria-hidden="true">×</span> : (
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M4 7h16M4 12h16M4 17h16" />
             </svg>
           )}
         </button>
-        <div id="admin-mobile-drawer" className={`admin-mobile-drawer${open ? " open" : ""}`}>
+        <Link href="/admin" className="admin-mobile-brand" aria-label="VAM admin dashboard">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/assets/vam-logo-black.svg" alt="VAM" />
+        </Link>
+        <div className="admin-mobile-account">
+          <NotificationLink count={inquiryCount} />
+          <span className="admin-avatar" aria-label={`Signed in as ${displayName}`} title={email}>{initials(displayName)}</span>
+        </div>
+        <div ref={drawerRef} id="admin-mobile-drawer" className={`admin-mobile-drawer${open ? " open" : ""}`} role="dialog" aria-modal={open || undefined} aria-label="Admin menu" aria-hidden={!open}>
+          <div className="admin-mobile-drawer-heading">
+            <span>Workspace</span>
+            <button ref={closeButtonRef} type="button" onClick={closeMenu} aria-label="Close admin menu">×</button>
+          </div>
           <div className="admin-mobile-drawer-account">
-            <span className="admin-mobile-avatar">AD</span>
-            <span><strong>Admin</strong><small>Administrator</small></span>
+            <span className="admin-mobile-avatar">{initials(displayName)}</span>
+            <span><strong>{displayName}</strong><small>{email}</small></span>
           </div>
           <Nav pathname={pathname} onNavigate={() => setOpen(false)} />
           <form action={signOut} className="admin-mobile-signout-form">
@@ -109,7 +162,7 @@ export function AdminSidebar() {
           </form>
         </div>
       </div>
-      {open && <button type="button" className="admin-mobile-backdrop" aria-label="Close menu" onClick={() => setOpen(false)} />}
+      {open && <button type="button" className="admin-mobile-backdrop" aria-label="Close menu" onClick={closeMenu} />}
     </>
   );
 }

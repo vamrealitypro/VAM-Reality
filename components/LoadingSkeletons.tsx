@@ -54,10 +54,13 @@ function PublicProjectGrid({ count = 4 }: { count?: number }) {
     <div className="loading-project-grid">
       {Array.from({ length: count }, (_, index) => (
         <div className="loading-project-card" key={index}>
-          <Skeleton className="h-full w-full rounded-[15px]" />
-          <div className="loading-project-caption">
-            <Skeleton className="h-4 w-2/3" />
-            <Skeleton className="mt-2 h-3 w-1/2" />
+          <Skeleton className="loading-project-image" />
+          <div className="loading-project-content">
+            <Skeleton className="loading-project-category" />
+            <div className="loading-project-title-row">
+              <Skeleton className="h-5 w-2/3" />
+              <Skeleton className="h-9 w-9 rounded-full" />
+            </div>
           </div>
         </div>
       ))}
@@ -68,14 +71,25 @@ function PublicProjectGrid({ count = 4 }: { count?: number }) {
 function PublicServiceGrid() {
   return (
     <div className="loading-service-grid">
-      {Array.from({ length: 3 }, (_, index) => (
+      {Array.from({ length: 4 }, (_, index) => (
         <article className="loading-service-card" key={index}>
           <Skeleton className="loading-service-image" />
-          <div className="grid gap-3 p-5">
-            <Skeleton className="h-5 w-3/4" />
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-5/6" />
-            <Skeleton className="mt-2 h-3 w-2/3" />
+          <div className="loading-service-content">
+            <div className="loading-service-title-row">
+              <Skeleton className="h-10 w-10 shrink-0 rounded-[10px]" />
+              <Skeleton className="h-6 w-3/4" />
+            </div>
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-5/6" />
+            <div className="loading-service-divider" />
+            <Skeleton className="loading-service-label" />
+            <div className="grid gap-2">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-4/5" />
+              <Skeleton className="h-4 w-3/4" />
+            </div>
+            <div className="loading-service-divider" />
+            <Skeleton className="h-5 w-2/3" />
           </div>
         </article>
       ))}
@@ -96,13 +110,20 @@ function HomeSkeleton() {
         </div>
         <Skeleton className="loading-home-hero-media" />
       </section>
-      <section className="loading-home-services">
+      <section className="container home-service-grid loading-home-services">
         {Array.from({ length: 4 }, (_, index) => (
           <article className="loading-home-service" key={index}>
-            <Skeleton className="h-[60px] w-[60px] shrink-0 rounded-xl" />
-            <div className="grid flex-1 gap-2">
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-3 w-full" />
+            <div className="loading-home-service-top">
+              <Skeleton className="h-full w-full rounded-xl" />
+              <Skeleton className="h-5 w-5 rounded-full" />
+            </div>
+            <div className="loading-home-service-copy">
+              <Skeleton className="loading-home-service-title h-[26px] w-3/4" />
+              <div className="loading-home-service-description">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+              </div>
             </div>
           </article>
         ))}

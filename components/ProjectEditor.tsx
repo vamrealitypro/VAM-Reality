@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { saveProject, saveProjectImageFrames } from "@/app/admin/actions";
 import { ImageFrame } from "@/components/ImageFrame";
 import { ProjectImageFrameEditor } from "@/components/ProjectImageFrameEditor";
 import { createClient } from "@/lib/supabase/client";
 import {
   emptyProjectImageFrames,
+  getProjectImageFrameAtAspectRatio,
   parseProjectImageFrames,
+  PROJECT_CARD_ASPECT_RATIO,
   type ProjectImageFrame,
   type ProjectImageFrames
 } from "@/lib/image-framing";
@@ -64,6 +66,7 @@ type Props = {
 
 export function ProjectEditor({ project, formError }: Props) {
   const editing = Boolean(project);
+  const formRef = useRef<HTMLFormElement>(null);
   const [coverUrl, setCoverUrl] = useState(project?.cover_url ?? "");
   const [galleryUrls, setGalleryUrls] = useState<string[]>(project?.gallery_urls ?? []);
   const [imageFrames, setImageFrames] = useState<ProjectImageFrames>(() =>
@@ -81,7 +84,40 @@ export function ProjectEditor({ project, formError }: Props) {
     project?.image_frames,
     project?.gallery_urls.length ?? 0
   ) !== null;
+  const coverPreviewFrame = imageFrames.cover
+    ? getProjectImageFrameAtAspectRatio(imageFrames.cover, PROJECT_CARD_ASPECT_RATIO)
+    : null;
   const formLocked = uploading || frameSaving || frameTarget !== null || galleryQueue.length > 0;
+
+  function markDirty() {
+    if (formRef.current) formRef.current.dataset.dirty = "true";
+  }
+
+  useEffect(() => {
+    const handler = (event: BeforeUnloadEvent) => {
+      if (formRef.current?.dataset.dirty === "true") {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    };
+    const guardInternalNavigation = (event: MouseEvent) => {
+      if (formRef.current?.dataset.dirty !== "true" || !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!link) return;
+      const destination = new URL(link.href, window.location.href);
+      if (destination.href === window.location.href || destination.origin !== window.location.origin) return;
+      if (!window.confirm("You have unsaved project changes. Leave without saving?")) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", handler);
+    document.addEventListener("click", guardInternalNavigation, true);
+    return () => {
+      window.removeEventListener("beforeunload", handler);
+      document.removeEventListener("click", guardInternalNavigation, true);
+    };
+  }, []);
 
   async function uploadFile(file: File) {
     const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, "-") || "project-image";
@@ -185,6 +221,7 @@ export function ProjectEditor({ project, formError }: Props) {
       setCoverUrl(nextCoverUrl);
       setGalleryUrls(nextGalleryUrls);
       setImageFrames(nextImageFrames);
+      markDirty();
       setFrameTarget(null);
       if (target.kind === "gallery" && target.galleryIndex === null && galleryQueue.length > 0) {
         const [nextFile, ...remaining] = galleryQueue;
@@ -253,6 +290,7 @@ export function ProjectEditor({ project, formError }: Props) {
   }
 
   function removeGalleryImage(indexToRemove: number) {
+    markDirty();
     setGalleryUrls((current) => current.filter((_, index) => index !== indexToRemove));
     setImageFrames((current) => ({
       ...current,
@@ -267,7 +305,15 @@ export function ProjectEditor({ project, formError }: Props) {
   }
 
   return (
-    <form action={saveProject} className="admin-project-editor">
+    <form
+      ref={formRef}
+      action={saveProject}
+      className="admin-project-editor"
+      onChange={markDirty}
+      onSubmit={() => {
+        if (formRef.current) formRef.current.dataset.dirty = "false";
+      }}
+    >
       <input type="hidden" name="id" value={project?.id ?? ""} />
       <input type="hidden" name="cover_url" value={coverUrl} />
       <input type="hidden" name="gallery_urls" value={galleryUrls.join("\n")} />
@@ -352,19 +398,24 @@ export function ProjectEditor({ project, formError }: Props) {
             {coverUrl ? (
               <div
                 className="admin-project-cover-preview"
-                style={imageFrames.cover ? { aspectRatio: String(imageFrames.cover.aspectRatio) } : undefined}
+                style={{ aspectRatio: String(PROJECT_CARD_ASPECT_RATIO) }}
               >
                 <ImageFrame
                   src={coverUrl}
                   alt={`${project?.title || "Project"} cover preview`}
-                  frame={imageFrames.cover}
+                  frame={coverPreviewFrame}
                   fallbackObjectPosition="top"
                   className="absolute inset-0"
                   sizes="(max-width: 760px) 100vw, 600px"
                 />
               </div>
             ) : (
-              <div className="admin-project-cover-preview admin-project-cover-empty">No cover selected</div>
+              <div
+                className="admin-project-cover-preview admin-project-cover-empty"
+                style={{ aspectRatio: String(PROJECT_CARD_ASPECT_RATIO) }}
+              >
+                No cover selected
+              </div>
             )}
             <div className="admin-project-image-actions">
               {coverUrl && (

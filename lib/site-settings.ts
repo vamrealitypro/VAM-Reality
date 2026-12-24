@@ -49,32 +49,32 @@ export const defaultSiteSettings = {
   about_description: "",
   about_image_url: "",
   about_story_image_url: "",
-  about_story_title: "",
-  about_story_body: "",
+  about_story_title: "Driven by Creativity. Powered by Technology.",
+  about_story_body: "VAM brings together creative design, innovative technology and technical expertise to deliver unforgettable experiences.",
   about_stats: [
-    ["10+", "YEARS OF EXPERIENCE"],
-    ["500+", "PROJECTS DELIVERED"],
-    ["50+", "GLOBAL BRANDS"],
+    ["5+", "YEARS OF EXPERIENCE"],
+    ["10+", "PROJECTS DELIVERED"],
+    ["2+", "GLOBAL BRANDS"],
     ["20+", "MARKETS"]
   ] as [string, string][],
   about_features: [
     {
       title: "One Stop Shop",
-      description: "A fully integrated partner - from creative design and content to production, technology and on-site execution.",
+      description: "Integrated creative and technical solutions, from concept to on-site execution.",
       image: "/assets/project-1.jpg",
       alt: "Blue-lit concert stage with a circular LED installation",
       icon: "layers"
     },
     {
       title: "Remote Production",
-      description: "Flexible, high-quality production from anywhere, connecting creative teams, talent, and events in real time.",
+      description: "Connecting creative teams and technology to deliver seamless production from anywhere.",
       image: "/assets/work-intro-media.jpg",
       alt: "Live event stage with production screens and blue lighting",
       icon: "camera"
     },
     {
       title: "Leading Edge Projects",
-      description: "Pushing the boundaries of immersive experiences with innovative technology, bold creative, and flawless execution.",
+      description: "Immersive experiences brought to life through innovative technology and precision execution.",
       image: "/assets/project-2.jpg",
       alt: "Historic building illuminated with blue projection mapping",
       icon: "rocket"

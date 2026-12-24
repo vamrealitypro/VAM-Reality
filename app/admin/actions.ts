@@ -140,8 +140,11 @@ export async function deleteProject(formData: FormData) {
   const supabase = await requireUser();
   const id = String(formData.get("id") ?? "");
   if (!id) redirect("/admin/projects?error=delete");
-  const { error } = await supabase.from("projects").delete().eq("id", id);
-  if (error) redirect("/admin/projects?error=delete");
+  const { data, error } = await supabase.from("projects").delete().eq("id", id).select("id").maybeSingle();
+  if (error || !data) {
+    if (error) console.error("Failed to delete project:", { code: error.code, message: error.message });
+    redirect("/admin/projects?error=delete");
+  }
   revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/work");
@@ -151,10 +154,21 @@ export async function deleteProject(formData: FormData) {
 export async function updateInquiry(formData: FormData) {
   const supabase = await requireUser();
   const id = String(formData.get("id") ?? "");
-  const status = String(formData.get("status") ?? "read");
-  await supabase.from("inquiries").update({ status }).eq("id", id);
+  const status = String(formData.get("status") ?? "");
+  const allowedStatuses = new Set(["new", "read", "contacted", "closed"]);
+  if (!id || !allowedStatuses.has(status)) redirect("/admin/inquiries?error=update");
+  const { data, error } = await supabase
+    .from("inquiries")
+    .update({ status })
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+  if (error || !data) {
+    if (error) console.error("Failed to update inquiry:", { code: error.code, message: error.message });
+    redirect("/admin/inquiries?error=update");
+  }
   revalidatePath("/admin/inquiries");
-  redirect("/admin/inquiries");
+  redirect("/admin/inquiries?saved=updated");
 }
 
 export async function saveService(formData: FormData) {
@@ -199,8 +213,11 @@ export async function deleteService(formData: FormData) {
   const supabase = await requireUser();
   const id = String(formData.get("id") ?? "");
   if (!id) redirect("/admin/services?error=delete");
-  const { error } = await supabase.from("services").delete().eq("id", id);
-  if (error) redirect("/admin/services?error=delete");
+  const { data, error } = await supabase.from("services").delete().eq("id", id).select("id").maybeSingle();
+  if (error || !data) {
+    if (error) console.error("Failed to delete service:", { code: error.code, message: error.message });
+    redirect("/admin/services?error=delete");
+  }
   revalidatePath("/");
   revalidatePath("/admin/services");
   revalidatePath("/services");

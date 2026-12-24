@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getSiteSettings } from "@/lib/site-settings";
+import { getServices } from "@/lib/services";
 
 type SocialPlatform = "instagram" | "linkedin" | "x";
 
@@ -50,14 +51,17 @@ function SocialIcon({ platform }: { platform: SocialPlatform }) {
 }
 
 export async function Footer() {
-  const settings = await getSiteSettings();
+  const [settings, services] = await Promise.all([getSiteSettings(), getServices()]);
   const socialLinks = [
     { label: "Instagram", platform: "instagram", href: getSocialUrl(settings.social_links, "instagram") },
     { label: "LinkedIn", platform: "linkedin", href: getSocialUrl(settings.social_links, "linkedin") },
     { label: "X", platform: "x", href: getSocialUrl(settings.social_links, "x") }
   ] satisfies Array<Omit<SocialLink, "href"> & { href: string | null }>;
   const navigationLabels = settings.navigation_labels;
-  const footerText = typeof settings.footer_text === "string" ? settings.footer_text.trim() : "";
+  const email = typeof settings.contact_email === "string" ? settings.contact_email.trim() : "";
+  const phone = typeof settings.contact_phone === "string" ? settings.contact_phone.trim() : "";
+  const phoneHref = phone.replace(/[^\d+]/g, "");
+  const currentYear = new Date().getFullYear();
 
   return (
     <footer className="site-footer">
@@ -108,18 +112,34 @@ export async function Footer() {
             </ul>
           </nav>
 
-          <div className="site-footer-cta">
-            <h2 className="site-footer-heading">Have a project in mind?</h2>
-            <p>Let’s create an immersive experience together.</p>
-            <Link href="/contact" className="site-footer-project-link">
-              Start a project <span aria-hidden="true">↗</span>
+          <nav className="site-footer-navigation site-footer-expertise" aria-label="Service expertise">
+            <h2 className="site-footer-heading">Expertise</h2>
+            <ul>
+              {services.map((service) => (
+                <li key={service.id}>
+                  <Link href={`/services#service-${service.id}`}>{service.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="site-footer-contact">
+            <h2 className="site-footer-heading">Let&apos;s Talk</h2>
+            <div className="site-footer-contact-links">
+              {email && <a href={`mailto:${email}`}>{email}</a>}
+              {phone && <a href={`tel:${phoneHref}`}>{phone}</a>}
+            </div>
+            <Link href="/contact#project-inquiry" className="site-footer-project-link">
+              <span>Start a Project</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 16 16 4M8 4h8v8" />
+              </svg>
             </Link>
           </div>
         </div>
 
         <div className="site-footer-bottom">
-          <p>© 2019 VAM Reality. All rights reserved.</p>
-          {footerText && <p>{footerText}</p>}
+          <p>© 2019–{currentYear} VAM Reality. All rights reserved.</p>
         </div>
       </div>
     </footer>

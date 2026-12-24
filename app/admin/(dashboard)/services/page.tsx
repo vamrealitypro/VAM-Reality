@@ -21,9 +21,11 @@ export default async function ServicesAdminPage({
             ? "Service image-frame support is missing in Supabase. Apply supabase/migrations/007_content_image_frames.sql and retry."
             : params.error === "frames"
               ? "The submitted image frame is invalid. Reopen the editor and try again."
-              : params.error
-                ? "The service could not be saved."
-                : ""}
+              : params.error === "delete"
+                ? "The service could not be deleted."
+                : params.error
+                  ? "The service could not be saved."
+                  : ""}
     />
   );
 }
