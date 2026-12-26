@@ -212,6 +212,27 @@ export async function updateInquiry(formData: FormData) {
   redirect("/admin/inquiries?saved=updated");
 }
 
+export async function deleteInquiry(formData: FormData) {
+  const supabase = await requireUser();
+  const id = String(formData.get("id") ?? "").trim();
+  if (!id) redirect("/admin/inquiries?error=delete");
+
+  const { data, error } = await supabase
+    .from("inquiries")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+  if (error || !data) {
+    if (error) console.error("Failed to delete inquiry:", { code: error.code, message: error.message });
+    redirect("/admin/inquiries?error=delete");
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/inquiries");
+  redirect("/admin/inquiries?saved=deleted");
+}
+
 export async function saveService(formData: FormData) {
   const supabase = await requireUser();
   const id = String(formData.get("id") ?? "");

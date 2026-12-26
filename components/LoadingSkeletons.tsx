@@ -433,6 +433,15 @@ function AdminShellSkeleton({ children }: { children: ReactNode }) {
   );
 }
 
+function AdminLoadingBrand() {
+  return (
+    <div className="admin-loading-brand" aria-hidden="true">
+      <img src="/assets/vam-logo-black.svg" alt="" />
+      <span className="admin-loading-progress"><span /></span>
+    </div>
+  );
+}
+
 export function AdminPageSkeleton({ variant, shell = false }: { variant: AdminVariant; shell?: boolean }) {
   const labels: Record<AdminVariant, string> = {
     dashboard: "the admin dashboard",
@@ -454,7 +463,8 @@ export function AdminPageSkeleton({ variant, shell = false }: { variant: AdminVa
     settings: <AdminSettingsSkeleton />,
     login: <AdminLoginSkeleton />
   }[variant];
-  const page = shell ? <AdminShellSkeleton>{content}</AdminShellSkeleton> : content;
+  const pageContent = <><AdminLoadingBrand />{content}</>;
+  const page = shell ? <AdminShellSkeleton>{pageContent}</AdminShellSkeleton> : pageContent;
 
   return (
     <div className="admin-loading-root" aria-busy="true">

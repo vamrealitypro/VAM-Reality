@@ -25,7 +25,7 @@ export function ProjectCard({ project }: { project: Project }) {
         {project.cover_url ? (
           <ImageFrame
             src={project.cover_url}
-            alt={`${project.title} — ${category}`}
+            alt={`${project.title}, ${category}`}
             frame={cardFrame}
             className="absolute inset-0"
             sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"

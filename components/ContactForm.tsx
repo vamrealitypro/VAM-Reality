@@ -170,7 +170,7 @@ export function ContactForm() {
             name="brief"
             required
             rows={4}
-            placeholder="Tell us about your project — goals, scope, timeline, venue, and any key details."
+            placeholder="Tell us about your project, including goals, scope, timeline, venue, and other details."
             aria-invalid={Boolean(errors.brief)}
             aria-describedby={errors.brief ? "contact-brief-error" : undefined}
             onChange={() => clearError("brief")}

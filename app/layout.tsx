@@ -21,13 +21,13 @@ const montserrat = Montserrat({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  applicationName: "VAM",
+  applicationName: "VAM Reality",
   title: {
-    default: "VAM — Multimedia Design & Execution Studio",
-    template: "%s — VAM"
+    default: "VAM Reality - Immersive Studio",
+    template: "%s - VAM Reality"
   },
   description:
-    "VAM creates immersive digital experiences, concerts, projection mapping and technical production.",
+    "VAM Reality creates immersive digital experiences, concerts, projection mapping and technical production.",
   robots: {
     index: true,
     follow: true
@@ -39,23 +39,23 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "/",
-    siteName: "VAM",
+    siteName: "VAM Reality",
     locale: "en_US",
-    title: "VAM — Multimedia Design & Execution Studio",
+    title: "VAM Reality - Immersive Studio",
     description:
-      "VAM creates immersive digital experiences, concerts, projection mapping and technical production.",
+      "VAM Reality creates immersive digital experiences, concerts, projection mapping and technical production.",
     images: [
       {
         url: socialImagePath,
-        alt: "VAM — Multimedia Design & Execution Studio"
+        alt: "VAM Reality - Multimedia Design & Execution Studio"
       }
     ]
   },
   twitter: {
     card: "summary_large_image",
-    title: "VAM — Multimedia Design & Execution Studio",
+    title: "VAM Reality - Multimedia Design & Execution Studio",
     description:
-      "VAM creates immersive digital experiences, concerts, projection mapping and technical production.",
+      "VAM Reality creates immersive digital experiences, concerts, projection mapping and technical production.",
     images: [socialImagePath]
   },
   icons: {

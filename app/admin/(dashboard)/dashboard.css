@@ -3541,6 +3541,7 @@
 }
 
 .admin-inquiry-card-top {
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 14px;
 }
@@ -3606,6 +3607,36 @@
 .admin-inquiry-status.closed {
   background: #ecfdf3;
   color: #15803d;
+}
+
+.admin-inquiry-card-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-inquiry-card-actions form {
+  margin: 0;
+}
+
+.admin-inquiry-delete {
+  min-height: 34px;
+  border: 1px solid #fecdca;
+  border-radius: 999px;
+  background: #fff5f5;
+  color: #b42318;
+  padding: 0 12px;
+  font-size: 13px !important;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.admin-inquiry-delete:hover,
+.admin-inquiry-delete:focus-visible {
+  border-color: #fda29b;
+  background: #fee4e2;
 }
 
 .admin-inquiry-meta {

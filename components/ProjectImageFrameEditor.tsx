@@ -33,9 +33,9 @@ type Props = {
 };
 
 const coverPresets = [
-  { label: "Project detail — desktop", aspectRatio: 2.8 },
-  { label: "Project detail — mobile", aspectRatio: 16 / 10 },
-  { label: "Project cards — Home and Work", aspectRatio: PROJECT_CARD_ASPECT_RATIO },
+  { label: "Project detail, desktop", aspectRatio: 2.8 },
+  { label: "Project detail, mobile", aspectRatio: 16 / 10 },
+  { label: "Project cards, Home and Work", aspectRatio: PROJECT_CARD_ASPECT_RATIO },
   { label: "Legacy homepage featured card (5:3)", aspectRatio: 5 / 3 }
 ] as const;
 

@@ -301,9 +301,9 @@ export function AdminDashboardContent({ projects, inquiryCount, inquiryDates, as
                     <tr><td className="admin-projects-empty-cell" colSpan={5}>No projects yet. Add a project to see it here.</td></tr>
                   ) : recent.map((project) => (
                     <tr key={project.id}>
-                      <td><div className="admin-project-name" title={`Client: ${project.client || "—"} · Updated: ${project.updated_at ? new Date(project.updated_at).toLocaleDateString("en-US") : "—"}`}><img className="admin-project-thumb" src={project.cover_url} alt="" /><span>{project.title}</span></div></td>
-                      <td>{project.category || "—"}</td>
-                      <td>{project.year || "—"}</td>
+                      <td><div className="admin-project-name" title={`Client: ${project.client || "Not provided"}. Updated: ${project.updated_at ? new Date(project.updated_at).toLocaleDateString("en-US") : "Date not available"}`}><img className="admin-project-thumb" src={project.cover_url} alt="" /><span>{project.title}</span></div></td>
+                      <td>{project.category || "Not set"}</td>
+                      <td>{project.year || "Not set"}</td>
                       <td><span className={`admin-status ${project.status === "published" ? "published" : "draft"}`}>{project.status === "published" ? "Published" : "Draft"}</span></td>
                       <td><Link href={`/admin/projects/${project.id}`} className="admin-project-edit" aria-label={`Edit ${project.title}`}>Edit</Link></td>
                     </tr>

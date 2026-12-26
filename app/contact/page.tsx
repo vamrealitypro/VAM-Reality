@@ -16,7 +16,7 @@ const contactDescription =
   "Contact VAM to discuss immersive digital experiences, concerts, projection mapping, content production or technical production for your next project.";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Contact VAM — Multimedia Design & Execution Studio",
+  title: "Contact VAM - Multimedia Design & Execution Studio",
   description: contactDescription,
   path: "/contact"
 });
@@ -83,7 +83,7 @@ export default async function ContactPage() {
           <aside className="contact-side">
             <section className="site-card contact-details-card" aria-labelledby="contact-details-title">
               <h2 id="contact-details-title">Get in Touch</h2>
-              <p>Have a question, a collaboration idea, or a project in mind?<br />Reach out — we&apos;d love to hear from you.</p>
+              <p>Have a question, a collaboration idea, or a project in mind?<br />Reach out. We&apos;d love to hear from you.</p>
               <div className="contact-details-list">
                 {settings.contact_email && <a href={`mailto:${settings.contact_email}`} className="contact-detail-row">
                   <span className="contact-detail-icon"><ContactIcon name="email" /></span>

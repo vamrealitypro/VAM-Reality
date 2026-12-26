@@ -55,7 +55,7 @@ export function createPageMetadata({
   description,
   path,
   imageUrl = socialImagePath,
-  imageAlt = "VAM — Multimedia Design & Execution Studio"
+  imageAlt = "VAM - Multimedia Design & Execution Studio"
 }: PageMetadataOptions): Metadata {
   return {
     title: {
@@ -90,9 +90,9 @@ export function createPageMetadata({
 export function withBrandTitle(title: string): string {
   const normalized = title
     .trim()
-    .replace(/\s*(?:\||—|-)\s*VAM\s*$/i, "")
+    .replace(/\s*(?:\||-)\s*VAM\s*$/i, "")
     .trim();
-  return `${normalized} — VAM`;
+  return `${normalized} - VAM`;
 }
 
 export function toSearchDescription(description: string, maxLength = 160): string {

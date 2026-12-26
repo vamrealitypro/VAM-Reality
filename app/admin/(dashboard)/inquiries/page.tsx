@@ -23,8 +23,20 @@ export default async function InquiriesPage({
   return (
     <AdminInquiriesManager
       inquiries={(data ?? []) as Inquiry[]}
-      notification={params.saved === "updated" ? "Inquiry status updated." : undefined}
-      error={params.error === "update" ? "Inquiry status could not be updated. Check access and try again." : undefined}
+      notification={
+        params.saved === "updated"
+          ? "Inquiry status updated."
+          : params.saved === "deleted"
+            ? "Inquiry deleted."
+            : undefined
+      }
+      error={
+        params.error === "update"
+          ? "Inquiry status could not be updated. Check access and try again."
+          : params.error === "delete"
+            ? "Inquiry could not be deleted. Check access and try again."
+            : undefined
+      }
     />
   );
 }

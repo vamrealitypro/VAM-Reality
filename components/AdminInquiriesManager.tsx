@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { updateInquiry } from "@/app/admin/actions";
+import { deleteInquiry, updateInquiry } from "@/app/admin/actions";
 import type { Inquiry } from "@/lib/types";
 
 const inquiryStatuses: Inquiry["status"][] = ["new", "read", "contacted", "closed"];
@@ -66,7 +66,24 @@ export function AdminInquiriesManager({ inquiries, notification, error }: {
                   <span className="admin-inquiry-avatar" aria-hidden="true">{inquiry.name.trim().charAt(0).toUpperCase() || "?"}</span>
                   <div><h2>{inquiry.name || "Unnamed sender"}</h2><a href={`mailto:${inquiry.email}`}>{inquiry.email}</a></div>
                 </div>
-                <span className={`admin-inquiry-status ${inquiry.status}`}>{inquiry.status}</span>
+                <div className="admin-inquiry-card-actions">
+                  <span className={`admin-inquiry-status ${inquiry.status}`}>{inquiry.status}</span>
+                  <form action={deleteInquiry} onSubmit={(event) => {
+                    const sender = inquiry.name.trim() || inquiry.email || "this sender";
+                    if (!window.confirm(`Delete the inquiry from ${sender}? This action cannot be undone.`)) {
+                      event.preventDefault();
+                    }
+                  }}>
+                    <input type="hidden" name="id" value={inquiry.id} />
+                    <button
+                      type="submit"
+                      className="admin-inquiry-delete"
+                      aria-label={`Delete inquiry from ${inquiry.name || inquiry.email}`}
+                    >
+                      Delete
+                    </button>
+                  </form>
+                </div>
               </div>
               <dl className="admin-inquiry-meta">
                 <div><dt>Company</dt><dd>{inquiry.company || "Not provided"}</dd></div>

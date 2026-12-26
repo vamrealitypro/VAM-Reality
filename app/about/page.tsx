@@ -18,7 +18,7 @@ const aboutDescription =
   "Meet VAM, a creative multimedia and technical production studio combining design, technology and execution for memorable live experiences.";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "About VAM — Multimedia Design & Execution Studio",
+  title: "About VAM - Multimedia Design & Execution Studio",
   description: aboutDescription,
   path: "/about"
 });

@@ -2284,6 +2284,42 @@ main {
   background: #fff;
 }
 
+.admin-loading-brand {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin-loading-brand img {
+  display: block;
+  width: 76px;
+  height: auto;
+}
+
+.admin-loading-progress {
+  width: 48px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dbeafe;
+}
+
+.admin-loading-progress > span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--blue);
+  animation: admin-loading-progress 1.1s ease-in-out infinite;
+}
+
+@keyframes admin-loading-progress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
 .admin-loading-shell {
   min-height: 100vh;
   background: #f5f8fc;
@@ -3265,6 +3301,11 @@ main {
 
   .vam-skeleton::after {
     transform: none;
+  }
+
+  .admin-loading-progress > span {
+    width: 100%;
+    animation: none;
   }
 
   .pwa-startup-screen[data-state="starting"] {

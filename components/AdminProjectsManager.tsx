@@ -103,8 +103,8 @@ export function AdminProjectsManager({ projects, notification }: Props) {
                               <strong>{project.title}</strong>
                             </div>
                           </td>
-                          <td>{project.category || "—"}</td>
-                          <td>{project.year || "—"}</td>
+                          <td>{project.category || "Not set"}</td>
+                          <td>{project.year || "Not set"}</td>
                           <td><span className={`admin-projects-status ${project.status}`}>{statusLabel(project.status)}</span></td>
                           <td><span className={`admin-projects-status ${project.featured ? "featured" : "not-featured"}`}>{project.featured ? "Featured" : "Not featured"}</span></td>
                           <td>
