@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Montserrat } from "next/font/google";
 import { LiveContentSync } from "@/components/LiveContentSync";
 import { AppStartupLoader } from "@/components/AppStartupLoader";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { JsonLd } from "@/components/JsonLd";
 import {
   organizationJsonLd,
@@ -92,6 +93,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body className={montserrat.variable}>
+        <GoogleAnalytics />
         <JsonLd
           data={{
             "@context": "https://schema.org",

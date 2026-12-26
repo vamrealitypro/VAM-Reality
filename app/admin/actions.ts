@@ -8,6 +8,10 @@ import {
   parseProjectImageFrames
 } from "@/lib/image-framing";
 import { createClient } from "@/lib/supabase/server";
+import {
+  consumeAdminLoginAttempt,
+  resetAdminLoginAttempt
+} from "@/lib/admin-login-rate-limit";
 
 async function requireUser() {
   const supabase = await createClient();
@@ -17,11 +21,17 @@ async function requireUser() {
 }
 
 export async function signIn(formData: FormData) {
-  const email = String(formData.get("email") ?? "");
+  const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  if (!email || !password) redirect("/admin/login?error=invalid");
+
+  const canAttempt = await consumeAdminLoginAttempt(email);
+  if (!canAttempt) redirect("/admin/login?error=too-many");
+
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) redirect("/admin/login?error=invalid");
+  await resetAdminLoginAttempt(email);
   redirect("/admin");
 }
 
@@ -29,6 +39,37 @@ export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/admin/login");
+}
+
+export async function setUserRole(formData: FormData) {
+  const supabase = await requireUser();
+  const userId = String(formData.get("user_id") ?? "").trim();
+  const role = String(formData.get("role") ?? "").trim();
+
+  if (!userId || (role !== "user" && role !== "admin")) {
+    redirect("/admin/users?error=invalid");
+  }
+
+  const { error } = await supabase.rpc("set_user_role", {
+    target_user_id: userId,
+    target_role: role
+  });
+  if (error) {
+    console.error("Failed to assign user role:", {
+      code: error.code,
+      message: error.message
+    });
+    if (error.code === "42501") {
+      redirect("/admin/users?error=permission");
+    }
+    if (/final administrator/i.test(error.message)) {
+      redirect("/admin/users?error=last-admin");
+    }
+    redirect("/admin/users?error=save");
+  }
+
+  revalidatePath("/admin/users");
+  redirect("/admin/users?saved=role");
 }
 
 export async function saveProject(formData: FormData) {

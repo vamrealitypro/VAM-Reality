@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { submitInquiry, type InquiryActionState } from "@/app/contact/actions";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 
 const initialState: InquiryActionState = {
   ok: false,
@@ -29,6 +30,9 @@ export function ContactForm() {
     if (state.ok) {
       formRef.current?.reset();
       setErrors({});
+      trackAnalyticsEvent("generate_lead", {
+        method: "contact_form"
+      });
     }
   }, [state]);
 
