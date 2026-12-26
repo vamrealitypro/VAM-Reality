@@ -78,11 +78,11 @@ export function CookieConsent() {
       {bannerVisible && (
         <section
           className="vam-cookie-banner"
-          aria-label="Cookie consent"
+          aria-labelledby="vam-cookie-consent-title"
           role="region"
         >
           <div className="vam-cookie-copy">
-            <strong>Cookie choices</strong>
+            <h2 id="vam-cookie-consent-title">Cookie choices</h2>
             <p>
               Essential cookies keep the website working. Optional analytics
               cookies help us understand website use and are off until you
