@@ -2,11 +2,14 @@
 
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { trackAnalyticsEvent } from "@/lib/analytics";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  readConsentPreferences,
+  setAnalyticsConsent,
+  trackAnalyticsEvent
+} from "@/lib/analytics";
 
 const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
-const consentStorageKey = "vam_analytics_consent";
 
 function isPublicRoute(pathname: string) {
   return !pathname.startsWith("/admin");
@@ -24,20 +27,45 @@ export function GoogleAnalytics() {
     Boolean(measurementId) &&
     isPublicRoute(pathname);
 
+  const loadGaScript = useCallback(() => {
+    if (!measurementId) return;
+
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[data-vam-ga="true"]'
+    );
+    if (existing) {
+      setScriptLoaded(true);
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+    script.dataset.vamGa = "true";
+    script.onload = () => setScriptLoaded(true);
+    document.head.appendChild(script);
+  }, []);
+
   useEffect(() => {
     if (!publicRoute) return;
 
-    let storedConsent = "denied";
-    try {
-      storedConsent =
-        window.localStorage.getItem(consentStorageKey) ?? "denied";
-    } catch {
-      storedConsent = "denied";
-    }
-    setConsentGranted(storedConsent === "granted");
+    const storedPreferences = readConsentPreferences();
+    window.vamAnalyticsConsentGranted = storedPreferences.analytics;
+    setConsentGranted(storedPreferences.analytics);
+    if (storedPreferences.analytics) loadGaScript();
 
     const applyConsent = (granted: boolean) => {
+      window.vamAnalyticsConsentGranted = granted;
       setConsentGranted(granted);
+      if (!granted) {
+        setScriptLoaded(false);
+        document
+          .querySelectorAll<HTMLScriptElement>('script[data-vam-ga="true"]')
+          .forEach((script) => script.remove());
+      } else {
+        setScriptLoaded(false);
+        loadGaScript();
+      }
       window.gtag?.("consent", "update", {
         analytics_storage: granted ? "granted" : "denied",
         ad_storage: "denied",
@@ -51,31 +79,19 @@ export function GoogleAnalytics() {
     };
 
     window.vamSetAnalyticsConsent = (granted: boolean) => {
-      try {
-        window.localStorage.setItem(
-          consentStorageKey,
-          granted ? "granted" : "denied"
-        );
-      } catch {
-        // The in-memory consent state remains available for this page.
-      }
-      applyConsent(granted);
+      setAnalyticsConsent(granted);
     };
     window.addEventListener("vam:analytics-consent", handleConsentEvent);
 
     return () => {
       window.removeEventListener("vam:analytics-consent", handleConsentEvent);
       delete window.vamSetAnalyticsConsent;
+      delete window.vamAnalyticsConsentGranted;
     };
-  }, [publicRoute]);
+  }, [loadGaScript, publicRoute]);
 
   useEffect(() => {
-    if (
-      !publicRoute ||
-      !consentGranted ||
-      !scriptLoaded ||
-      !measurementId
-    ) return;
+    if (!publicRoute || !scriptLoaded || !measurementId) return;
 
     if (!configInitialized.current) {
       window.gtag?.("config", measurementId, {
@@ -85,6 +101,8 @@ export function GoogleAnalytics() {
       });
       configInitialized.current = true;
     }
+
+    if (!consentGranted) return;
 
     const pageKey = pathname;
     if (lastPageView.current === pageKey) return;
@@ -164,14 +182,6 @@ export function GoogleAnalytics() {
           `
         }}
       />
-      {consentGranted && (
-        <Script
-          id="ga4-script"
-          src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
-          strategy="afterInteractive"
-          onLoad={() => setScriptLoaded(true)}
-        />
-      )}
     </>
   );
 }

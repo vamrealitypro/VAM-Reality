@@ -5,11 +5,13 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "Googlebot",
-        allow: "/"
+        allow: ["/", "/admin/login"],
+        disallow: "/admin"
       },
       {
         userAgent: "Googlebot-Image",
-        allow: "/"
+        allow: "/",
+        disallow: "/admin"
       },
       {
         userAgent: "*",

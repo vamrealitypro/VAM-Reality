@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getServices } from "@/lib/services";
+import { CookiePreferencesLink } from "@/components/CookiePreferencesLink";
 
 type SocialPlatform = "instagram" | "linkedin" | "x";
 
@@ -140,6 +141,7 @@ export async function Footer() {
 
         <div className="site-footer-bottom">
           <p>© 2019–{currentYear} VAM Reality. All rights reserved.</p>
+          <CookiePreferencesLink />
         </div>
       </div>
     </footer>
