@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ContentImage } from "@/components/ContentImage";
 import type { ProjectImageFrame } from "@/lib/image-framing";
+import { normalizeConfiguredHref } from "@/lib/seo";
 
 type Props = {
   id: string;
@@ -65,7 +66,7 @@ export function PageHero({
   const accessibleTitle = title.trim().replace(/\s+/g, " ") || fallbackTitle.join(" ");
   const displayedDescription = description.trim() || fallbackDescription;
   const displayedButtonText = buttonText.trim() || fallbackButtonText;
-  const displayedButtonHref = buttonHref.trim() || fallbackButtonHref;
+  const displayedButtonHref = normalizeConfiguredHref(buttonHref, fallbackButtonHref);
 
   return (
     <section className="page-hero" aria-labelledby={`${id}-title`}>

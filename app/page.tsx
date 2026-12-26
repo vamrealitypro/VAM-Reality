@@ -9,6 +9,20 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { getFeaturedProjects } from "@/lib/projects";
 import { getServices } from "@/lib/services";
 import { PageHero } from "@/components/PageHero";
+import { JsonLd } from "@/components/JsonLd";
+import {
+  createPageMetadata,
+  createWebPageJsonLd
+} from "@/lib/seo";
+
+const homeDescription =
+  "VAM is a multimedia design and execution studio creating immersive digital experiences, concerts, projection mapping, content production and technical production.";
+
+export const metadata = createPageMetadata({
+  title: "VAM — Multimedia Design & Execution Studio",
+  description: homeDescription,
+  path: "/"
+});
 
 const homeServiceArtwork: Partial<Record<string, { src: string; alt: string }>> = {
   "Creative Concepts": {
@@ -39,6 +53,18 @@ export default async function HomePage() {
   const heroImageFrame = settings.content_image_frames.hero_image_url;
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            createWebPageJsonLd({
+              path: "/",
+              name: "VAM — Multimedia Design & Execution Studio",
+              description: homeDescription
+            })
+          ]
+        }}
+      />
       <Header navigationLabels={settings.navigation_labels as Record<string, string>} />
       <main className="pt-[20px]">
         <PageHero

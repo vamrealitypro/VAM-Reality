@@ -5,7 +5,17 @@ import { connection } from "next/server";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProjectMedia } from "@/components/ProjectMedia";
+import { JsonLd } from "@/components/JsonLd";
 import { getProjectBySlug } from "@/lib/projects";
+import {
+  createBreadcrumbListJsonLd,
+  createPageMetadata,
+  createWebPageJsonLd,
+  organizationId,
+  siteUrl,
+  toSearchDescription,
+  withBrandTitle
+} from "@/lib/seo";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -16,18 +26,18 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
 
-  const title = project.seo_title || project.title;
-  const description = project.seo_description || project.description;
+  const title = withBrandTitle(project.seo_title || project.title);
+  const description = toSearchDescription(
+    project.seo_description || project.description
+  );
 
-  return {
+  return createPageMetadata({
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      images: project.cover_url ? [project.cover_url] : undefined
-    }
-  };
+    path: `/work/${project.slug}`,
+    imageUrl: project.cover_url || undefined,
+    imageAlt: project.title
+  });
 }
 
 function MetadataIcon({ type }: { type: "category" | "year" }) {
@@ -62,6 +72,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   if (!project) notFound();
 
   const category = project.display_category || project.category;
+  const projectDescription = toSearchDescription(
+    project.seo_description || project.description
+  );
+  const projectUrl = `${siteUrl}/work/${project.slug}`;
   const descriptionParagraphs = project.description
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.trim())
@@ -70,6 +84,39 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            createWebPageJsonLd({
+              path: `/work/${project.slug}`,
+              name: withBrandTitle(project.seo_title || project.title),
+              description: projectDescription
+            }),
+            createBreadcrumbListJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Work", path: "/work" },
+              { name: project.title, path: `/work/${project.slug}` }
+            ]),
+            {
+              "@type": "CreativeWork",
+              "@id": `${projectUrl}#creativework`,
+              url: projectUrl,
+              name: project.title,
+              description: projectDescription,
+              image: project.cover_url || undefined,
+              dateCreated: String(project.year),
+              genre: category,
+              creator: {
+                "@id": organizationId
+              },
+              isPartOf: {
+                "@id": `${siteUrl}/work#webpage`
+              }
+            }
+          ]
+        }}
+      />
       <Header />
       <main className="pt-5">
         <section className="container project-detail-container pb-14">

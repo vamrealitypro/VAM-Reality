@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "VAM - Reality",
-    short_name: "VAM - Reality",
+    name: "VAM",
+    short_name: "VAM",
     description:
       "VAM creates immersive digital experiences, concerts, projection mapping and technical production.",
     start_url: "/",

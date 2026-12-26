@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -6,6 +7,21 @@ import { getSiteSettings } from "@/lib/site-settings";
 import type { AboutFeature } from "@/lib/site-settings";
 import { ContentImage } from "@/components/ContentImage";
 import { PageHero } from "@/components/PageHero";
+import { JsonLd } from "@/components/JsonLd";
+import {
+  createBreadcrumbListJsonLd,
+  createPageMetadata,
+  createWebPageJsonLd
+} from "@/lib/seo";
+
+const aboutDescription =
+  "Meet VAM, a creative multimedia and technical production studio combining design, technology and execution for memorable live experiences.";
+
+export const metadata: Metadata = createPageMetadata({
+  title: "About VAM — Multimedia Design & Execution Studio",
+  description: aboutDescription,
+  path: "/about"
+});
 
 function FeatureIcon({ name }: { name: AboutFeature["icon"] }) {
   if (name === "layers") {
@@ -34,6 +50,22 @@ export default async function AboutPage() {
   const [storyIntroduction = "", ...storyDetails] = storyBody.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            createWebPageJsonLd({
+              path: "/about",
+              name: "About VAM",
+              description: aboutDescription
+            }),
+            createBreadcrumbListJsonLd([
+              { name: "Home", path: "/" },
+              { name: "About", path: "/about" }
+            ])
+          ]
+        }}
+      />
       <Header navigationLabels={settings.navigation_labels as Record<string, string>} />
       <main className="pt-[20px]">
         <PageHero

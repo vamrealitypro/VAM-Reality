@@ -2,6 +2,13 @@ import type { Metadata } from "next";
 import { Montserrat } from "next/font/google";
 import { LiveContentSync } from "@/components/LiveContentSync";
 import { AppStartupLoader } from "@/components/AppStartupLoader";
+import { JsonLd } from "@/components/JsonLd";
+import {
+  organizationJsonLd,
+  siteUrl,
+  socialImagePath,
+  websiteJsonLd
+} from "@/lib/seo";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -11,16 +18,72 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  applicationName: "VAM",
   title: {
     default: "VAM — Multimedia Design & Execution Studio",
     template: "%s — VAM"
   },
   description:
     "VAM creates immersive digital experiences, concerts, projection mapping and technical production.",
+  robots: {
+    index: true,
+    follow: true
+  },
+  alternates: {
+    canonical: "/"
+  },
   manifest: "/manifest.webmanifest",
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "VAM",
+    locale: "en_US",
+    title: "VAM — Multimedia Design & Execution Studio",
+    description:
+      "VAM creates immersive digital experiences, concerts, projection mapping and technical production.",
+    images: [
+      {
+        url: socialImagePath,
+        alt: "VAM — Multimedia Design & Execution Studio"
+      }
+    ]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VAM — Multimedia Design & Execution Studio",
+    description:
+      "VAM creates immersive digital experiences, concerts, projection mapping and technical production.",
+    images: [socialImagePath]
+  },
+  icons: {
+    icon: [
+      {
+        url: "https://www.vamreality.pro/favicon.ico",
+        sizes: "any",
+        type: "image/x-icon"
+      },
+      {
+        url: "https://www.vamreality.pro/favicon-48.png",
+        sizes: "48x48",
+        type: "image/png"
+      },
+      {
+        url: "https://www.vamreality.pro/favicon-96.png",
+        sizes: "96x96",
+        type: "image/png"
+      },
+      {
+        url: "https://www.vamreality.pro/favicon-192.png",
+        sizes: "192x192",
+        type: "image/png"
+      }
+    ],
+    apple: "https://www.vamreality.pro/favicon-192.png"
+  },
   appleWebApp: {
     capable: true,
-    title: "VAM - Reality",
+    title: "VAM",
     statusBarStyle: "black"
   }
 };
@@ -29,6 +92,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body className={montserrat.variable}>
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [organizationJsonLd, websiteJsonLd]
+          }}
+        />
         <AppStartupLoader />
         {children}
         <LiveContentSync />

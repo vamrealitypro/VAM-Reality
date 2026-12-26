@@ -1,9 +1,25 @@
+import type { Metadata } from "next";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ContactForm } from "@/components/ContactForm";
 import { connection } from "next/server";
 import { getSiteSettings } from "@/lib/site-settings";
 import { PageHero } from "@/components/PageHero";
+import { JsonLd } from "@/components/JsonLd";
+import {
+  createBreadcrumbListJsonLd,
+  createPageMetadata,
+  createWebPageJsonLd
+} from "@/lib/seo";
+
+const contactDescription =
+  "Contact VAM to discuss immersive digital experiences, concerts, projection mapping, content production or technical production for your next project.";
+
+export const metadata: Metadata = createPageMetadata({
+  title: "Contact VAM — Multimedia Design & Execution Studio",
+  description: contactDescription,
+  path: "/contact"
+});
 
 function ContactIcon({ name }: { name: "email" | "phone" | "booking" }) {
   if (name === "email") {
@@ -21,6 +37,22 @@ export default async function ContactPage() {
   const imageFrame = settings.content_image_frames.contact_image_url;
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            createWebPageJsonLd({
+              path: "/contact",
+              name: "Contact VAM",
+              description: contactDescription
+            }),
+            createBreadcrumbListJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Contact", path: "/contact" }
+            ])
+          ]
+        }}
+      />
       <Header navigationLabels={settings.navigation_labels as Record<string, string>} />
       <main className="contact-main">
         <PageHero

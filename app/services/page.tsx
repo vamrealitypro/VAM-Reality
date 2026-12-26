@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -7,6 +8,23 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { getServices } from "@/lib/services";
 import { ContentImage } from "@/components/ContentImage";
 import { PageHero } from "@/components/PageHero";
+import { JsonLd } from "@/components/JsonLd";
+import {
+  createBreadcrumbListJsonLd,
+  createPageMetadata,
+  createWebPageJsonLd,
+  organizationId,
+  siteUrl
+} from "@/lib/seo";
+
+const servicesDescription =
+  "Explore VAM's immersive experiences, multimedia design, content production, projection mapping, architectural visuals, concerts and technical production services.";
+
+export const metadata: Metadata = createPageMetadata({
+  title: "VAM Multimedia Design & Technical Production Services",
+  description: servicesDescription,
+  path: "/services"
+});
 
 function CapabilityList({ items }: { items: string[] }) {
   return (
@@ -30,6 +48,32 @@ export default async function ServicesPage() {
   const imageFrame = settings.content_image_frames.services_image_url;
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            createWebPageJsonLd({
+              path: "/services",
+              name: "VAM Multimedia Design & Technical Production Services",
+              description: servicesDescription
+            }),
+            createBreadcrumbListJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Services", path: "/services" }
+            ]),
+            ...siteServices.map((service) => ({
+              "@type": "Service",
+              "@id": `${siteUrl}/services#service-${service.id}`,
+              name: service.title,
+              description: service.description,
+              url: `${siteUrl}/services#service-${service.id}`,
+              provider: {
+                "@id": organizationId
+              }
+            }))
+          ]
+        }}
+      />
       <Header navigationLabels={settings.navigation_labels as Record<string, string>} />
       <main className="pt-[20px]">
         <PageHero
