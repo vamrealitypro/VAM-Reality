@@ -15,11 +15,12 @@ import {
   createWebPageJsonLd
 } from "@/lib/seo";
 
+const homeTitle = "VAM Reality | Multimedia Design and Production Studio";
 const homeDescription =
-  "VAM Reality creates immersive digital experiences, concerts, projection mapping and technical production.";
+  "VAM Reality creates immersive digital experiences through creative design, live event production, projection mapping and multimedia technology.";
 
 export const metadata = createPageMetadata({
-  title: "VAM Reality - Immersive Studio",
+  title: homeTitle,
   description: homeDescription,
   path: "/"
 });
@@ -59,7 +60,7 @@ export default async function HomePage() {
           "@graph": [
             createWebPageJsonLd({
               path: "/",
-              name: "VAM Reality - Immersive Studio",
+              name: homeTitle,
               description: homeDescription
             })
           ]

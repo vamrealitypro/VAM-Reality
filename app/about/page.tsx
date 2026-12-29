@@ -14,11 +14,12 @@ import {
   createWebPageJsonLd
 } from "@/lib/seo";
 
+const aboutTitle = "About VAM Reality | Our Studio and Creative Approach";
 const aboutDescription =
-  "Meet VAM, a creative multimedia and technical production studio combining design, technology and execution for memorable live experiences.";
+  "Get to know VAM Reality, a multimedia design and execution studio bringing creative ideas to life through design and technology.";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "About VAM - Multimedia Design & Execution Studio",
+  title: aboutTitle,
   description: aboutDescription,
   path: "/about"
 });
@@ -56,7 +57,7 @@ export default async function AboutPage() {
           "@graph": [
             createWebPageJsonLd({
               path: "/about",
-              name: "About VAM",
+              name: aboutTitle,
               description: aboutDescription
             }),
             createBreadcrumbListJsonLd([

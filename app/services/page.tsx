@@ -17,11 +17,12 @@ import {
   siteUrl
 } from "@/lib/seo";
 
+const servicesTitle = "Multimedia and Event Production Services | VAM Reality";
 const servicesDescription =
-  "Explore VAM's immersive experiences, multimedia design, content production, projection mapping, architectural visuals, concerts and technical production services.";
+  "Explore our creative design, content production, technical production, projection mapping and immersive event services.";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "VAM Multimedia Design & Technical Production Services",
+  title: servicesTitle,
   description: servicesDescription,
   path: "/services"
 });
@@ -54,7 +55,7 @@ export default async function ServicesPage() {
           "@graph": [
             createWebPageJsonLd({
               path: "/services",
-              name: "VAM Multimedia Design & Technical Production Services",
+              name: servicesTitle,
               description: servicesDescription
             }),
             createBreadcrumbListJsonLd([

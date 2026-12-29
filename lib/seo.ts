@@ -8,7 +8,7 @@ export const socialImagePath = "/assets/vam-full-logo.png";
 export const organizationJsonLd = {
   "@type": "Organization",
   "@id": organizationId,
-  name: "VAM",
+  name: "VAM Reality",
   url: siteUrl,
   logo: {
     "@type": "ImageObject",
@@ -17,7 +17,7 @@ export const organizationJsonLd = {
     height: 674
   },
   description:
-    "VAM is a multimedia design and execution studio specializing in creative multimedia and technical production.",
+    "VAM Reality is a multimedia design and execution studio bringing creative ideas to life through design and technology.",
   knowsAbout: [
     "Immersive digital experiences",
     "Multimedia design",
@@ -33,9 +33,9 @@ export const websiteJsonLd = {
   "@type": "WebSite",
   "@id": websiteId,
   url: siteUrl,
-  name: "VAM",
+  name: "VAM Reality",
   description:
-    "VAM creates immersive digital experiences, concerts, projection mapping, content production and technical production.",
+    "VAM Reality creates immersive digital experiences through creative design, live event production, projection mapping and multimedia technology.",
   publisher: {
     "@id": organizationId
   },
@@ -55,20 +55,24 @@ export function createPageMetadata({
   description,
   path,
   imageUrl = socialImagePath,
-  imageAlt = "VAM - Multimedia Design & Execution Studio"
+  imageAlt = "VAM Reality multimedia design and production studio"
 }: PageMetadataOptions): Metadata {
   return {
     title: {
       absolute: title
     },
     description,
+    robots: {
+      index: true,
+      follow: true
+    },
     alternates: {
       canonical: path
     },
     openGraph: {
       type: "website",
       url: path,
-      siteName: "VAM",
+      siteName: "VAM Reality",
       title,
       description,
       images: [
@@ -87,21 +91,22 @@ export function createPageMetadata({
   };
 }
 
-export function withBrandTitle(title: string): string {
-  const normalized = title
-    .trim()
-    .replace(/\s*(?:\||-)\s*VAM\s*$/i, "")
-    .trim();
-  return `${normalized} - VAM`;
+export function createProjectSeoTitle(projectName: string): string {
+  const normalizedName = projectName.replace(/[–—]/g, " ").replace(/\s+/g, " ").trim();
+  return `${normalizedName} | VAM Reality`;
 }
 
 export function toSearchDescription(description: string, maxLength = 160): string {
   const normalized = description.replace(/\s+/g, " ").trim();
   if (normalized.length <= maxLength) return normalized;
 
-  const clipped = normalized.slice(0, maxLength - 1);
-  const lastSpace = clipped.lastIndexOf(" ");
-  return `${clipped.slice(0, lastSpace > 0 ? lastSpace : clipped.length)}…`;
+  const clipped = normalized.slice(0, maxLength);
+  const lastSentenceEnd = Math.max(
+    clipped.lastIndexOf("."),
+    clipped.lastIndexOf("!"),
+    clipped.lastIndexOf("?")
+  );
+  return lastSentenceEnd > 0 ? clipped.slice(0, lastSentenceEnd + 1).trim() : normalized;
 }
 
 export function normalizeConfiguredHref(href: string, fallbackHref: string): string {

@@ -10,11 +10,11 @@ import { getProjectBySlug } from "@/lib/projects";
 import {
   createBreadcrumbListJsonLd,
   createPageMetadata,
+  createProjectSeoTitle,
   createWebPageJsonLd,
   organizationId,
   siteUrl,
-  toSearchDescription,
-  withBrandTitle
+  toSearchDescription
 } from "@/lib/seo";
 
 type ProjectPageProps = {
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   const project = await getProjectBySlug(slug);
   if (!project) notFound();
 
-  const title = withBrandTitle(project.seo_title || project.title);
+  const title = createProjectSeoTitle(project.title);
   const description = toSearchDescription(
     project.seo_description || project.description
   );
@@ -72,6 +72,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   if (!project) notFound();
 
   const category = project.display_category || project.category;
+  const projectSeoTitle = createProjectSeoTitle(project.title);
   const projectDescription = toSearchDescription(
     project.seo_description || project.description
   );
@@ -90,7 +91,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           "@graph": [
             createWebPageJsonLd({
               path: `/work/${project.slug}`,
-              name: withBrandTitle(project.seo_title || project.title),
+              name: projectSeoTitle,
               description: projectDescription
             }),
             createBreadcrumbListJsonLd([

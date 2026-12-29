@@ -13,11 +13,12 @@ import {
   createWebPageJsonLd
 } from "@/lib/seo";
 
+const workTitle = "Our Work | VAM Reality Portfolio";
 const workDescription =
-  "Explore VAM's portfolio of concerts, corporate events, projection mapping and immersive multimedia experiences delivered by our creative and technical team.";
+  "Explore our portfolio of concerts, immersive experiences, multimedia productions, projection mapping and creative projects.";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "VAM Creative Multimedia & Technical Production Portfolio",
+  title: workTitle,
   description: workDescription,
   path: "/work"
 });
@@ -35,7 +36,7 @@ export default async function WorkPage() {
           "@graph": [
             createWebPageJsonLd({
               path: "/work",
-              name: "VAM Creative Multimedia & Technical Production Portfolio",
+              name: workTitle,
               description: workDescription
             }),
             createBreadcrumbListJsonLd([

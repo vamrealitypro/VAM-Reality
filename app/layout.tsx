@@ -23,17 +23,14 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: "VAM Reality",
   title: {
-    default: "VAM Reality - Immersive Studio",
-    template: "%s - VAM Reality"
+    default: "VAM Reality | Multimedia Design and Production Studio",
+    template: "%s | VAM Reality"
   },
   description:
-    "VAM Reality creates immersive digital experiences, concerts, projection mapping and technical production.",
+    "VAM Reality creates immersive digital experiences through creative design, live event production, projection mapping and multimedia technology.",
   robots: {
     index: true,
     follow: true
-  },
-  alternates: {
-    canonical: "/"
   },
   manifest: "/manifest.webmanifest",
   openGraph: {
@@ -41,21 +38,21 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "VAM Reality",
     locale: "en_US",
-    title: "VAM Reality - Immersive Studio",
+    title: "VAM Reality | Multimedia Design and Production Studio",
     description:
-      "VAM Reality creates immersive digital experiences, concerts, projection mapping and technical production.",
+      "VAM Reality creates immersive digital experiences through creative design, live event production, projection mapping and multimedia technology.",
     images: [
       {
         url: socialImagePath,
-        alt: "VAM Reality - Multimedia Design & Execution Studio"
+        alt: "VAM Reality multimedia design and production studio"
       }
     ]
   },
   twitter: {
     card: "summary_large_image",
-    title: "VAM Reality - Multimedia Design & Execution Studio",
+    title: "VAM Reality | Multimedia Design and Production Studio",
     description:
-      "VAM Reality creates immersive digital experiences, concerts, projection mapping and technical production.",
+      "VAM Reality creates immersive digital experiences through creative design, live event production, projection mapping and multimedia technology.",
     images: [socialImagePath]
   },
   icons: {
