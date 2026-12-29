@@ -1,6 +1,5 @@
 "use client";
 
-import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -19,7 +18,6 @@ export function GoogleAnalytics() {
   const pathname = usePathname();
   const [consentGranted, setConsentGranted] = useState(false);
   const [scriptLoaded, setScriptLoaded] = useState(false);
-  const configInitialized = useRef(false);
   const lastPageView = useRef("");
 
   const publicRoute =
@@ -28,26 +26,55 @@ export function GoogleAnalytics() {
     isPublicRoute(pathname);
 
   const loadGaScript = useCallback(() => {
-    if (!measurementId) return;
+    if (!measurementId || window.vamAnalyticsConsentGranted !== true) return;
 
     const existing = document.querySelector<HTMLScriptElement>(
       'script[data-vam-ga="true"]'
     );
     if (existing) {
-      setScriptLoaded(true);
+      if (existing.dataset.loaded === "true") setScriptLoaded(true);
       return;
     }
+
+    window[`ga-disable-${measurementId}`] = false;
+    window.dataLayer = [];
+    window.gtag = (...args) => {
+      window.dataLayer?.push(args);
+    };
+    window.gtag("js", new Date());
+    window.gtag("consent", "default", {
+      analytics_storage: "granted",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied"
+    });
+    window.gtag("config", measurementId, {
+      send_page_view: false,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false
+    });
 
     const script = document.createElement("script");
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
     script.dataset.vamGa = "true";
-    script.onload = () => setScriptLoaded(true);
+    script.onload = () => {
+      script.dataset.loaded = "true";
+      setScriptLoaded(true);
+    };
+    script.onerror = () => {
+      script.remove();
+      console.error("Google Analytics could not be loaded.");
+    };
     document.head.appendChild(script);
   }, []);
 
   useEffect(() => {
-    if (!publicRoute) return;
+    if (!publicRoute) {
+      setConsentGranted(false);
+      setScriptLoaded(false);
+      return;
+    }
 
     const storedPreferences = readConsentPreferences();
     window.vamAnalyticsConsentGranted = storedPreferences.analytics;
@@ -58,20 +85,23 @@ export function GoogleAnalytics() {
       window.vamAnalyticsConsentGranted = granted;
       setConsentGranted(granted);
       if (!granted) {
+        window.gtag?.("consent", "update", {
+          analytics_storage: "denied",
+          ad_storage: "denied",
+          ad_user_data: "denied",
+          ad_personalization: "denied"
+        });
+        if (measurementId) window[`ga-disable-${measurementId}`] = true;
         setScriptLoaded(false);
         document
           .querySelectorAll<HTMLScriptElement>('script[data-vam-ga="true"]')
           .forEach((script) => script.remove());
+        window.gtag = undefined;
+        window.dataLayer = [];
+        lastPageView.current = "";
       } else {
-        setScriptLoaded(false);
         loadGaScript();
       }
-      window.gtag?.("consent", "update", {
-        analytics_storage: granted ? "granted" : "denied",
-        ad_storage: "denied",
-        ad_user_data: "denied",
-        ad_personalization: "denied"
-      });
     };
 
     const handleConsentEvent = (event: Event) => {
@@ -87,28 +117,31 @@ export function GoogleAnalytics() {
       window.removeEventListener("vam:analytics-consent", handleConsentEvent);
       delete window.vamSetAnalyticsConsent;
       delete window.vamAnalyticsConsentGranted;
+      if (measurementId) {
+        window.gtag?.("consent", "update", {
+          analytics_storage: "denied",
+          ad_storage: "denied",
+          ad_user_data: "denied",
+          ad_personalization: "denied"
+        });
+        window[`ga-disable-${measurementId}`] = true;
+      }
+      document
+        .querySelectorAll<HTMLScriptElement>('script[data-vam-ga="true"]')
+        .forEach((script) => script.remove());
     };
   }, [loadGaScript, publicRoute]);
 
   useEffect(() => {
     if (!publicRoute || !scriptLoaded || !measurementId) return;
 
-    if (!configInitialized.current) {
-      window.gtag?.("config", measurementId, {
-        send_page_view: false,
-        allow_google_signals: false,
-        allow_ad_personalization_signals: false
-      });
-      configInitialized.current = true;
-    }
-
-    if (!consentGranted) return;
+    if (!consentGranted || window.vamAnalyticsConsentGranted !== true) return;
 
     const pageKey = pathname;
     if (lastPageView.current === pageKey) return;
     lastPageView.current = pageKey;
 
-    window.gtag?.("event", "page_view", {
+    trackAnalyticsEvent("page_view", {
       page_title: document.title,
       page_location: `${window.location.origin}${pathname}`,
       page_path: pathname,
@@ -162,26 +195,5 @@ export function GoogleAnalytics() {
 
   if (!publicRoute) return null;
 
-  return (
-    <>
-      <Script
-        id="ga4-consent-init"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `
-            window.dataLayer = window.dataLayer || [];
-            window.gtag = function(){ window.dataLayer.push(arguments); };
-            window.gtag('js', new Date());
-            window.gtag('consent', 'default', {
-              analytics_storage: 'denied',
-              ad_storage: 'denied',
-              ad_user_data: 'denied',
-              ad_personalization: 'denied',
-              wait_for_update: 500
-            });
-          `
-        }}
-      />
-    </>
-  );
+  return null;
 }

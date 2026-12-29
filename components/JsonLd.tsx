@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+
 type JsonLdProps = {
   data: unknown;
 };
@@ -11,10 +13,13 @@ function serializeJsonLd(data: unknown): string {
     .replace(/\u2029/g, "\\u2029");
 }
 
-export function JsonLd({ data }: JsonLdProps) {
+export async function JsonLd({ data }: JsonLdProps) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <script
       type="application/ld+json"
+      nonce={nonce}
       dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
     />
   );
