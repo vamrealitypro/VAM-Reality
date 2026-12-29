@@ -14,6 +14,23 @@ function isPublicRoute(pathname: string) {
   return !pathname.startsWith("/admin");
 }
 
+function initializeGtagQueue() {
+  if (typeof window.gtag === "function" && Array.isArray(window.dataLayer)) {
+    return;
+  }
+
+  window.dataLayer = [];
+  window.gtag = function gtag() {
+    window.dataLayer?.push(arguments);
+  };
+  window.gtag("consent", "default", {
+    analytics_storage: "denied",
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied"
+  });
+}
+
 export function GoogleAnalytics() {
   const pathname = usePathname();
   const [consentGranted, setConsentGranted] = useState(false);
@@ -28,6 +45,8 @@ export function GoogleAnalytics() {
   const loadGaScript = useCallback(() => {
     if (!measurementId || window.vamAnalyticsConsentGranted !== true) return;
 
+    initializeGtagQueue();
+
     const existing = document.querySelector<HTMLScriptElement>(
       'script[data-vam-ga="true"]'
     );
@@ -37,18 +56,16 @@ export function GoogleAnalytics() {
     }
 
     window[`ga-disable-${measurementId}`] = false;
-    window.dataLayer = [];
-    window.gtag = (...args) => {
-      window.dataLayer?.push(args);
-    };
-    window.gtag("js", new Date());
-    window.gtag("consent", "default", {
+    const gtag = window.gtag;
+    if (typeof gtag !== "function") return;
+    gtag("js", new Date());
+    gtag("consent", "update", {
       analytics_storage: "granted",
       ad_storage: "denied",
       ad_user_data: "denied",
       ad_personalization: "denied"
     });
-    window.gtag("config", measurementId, {
+    gtag("config", measurementId, {
       send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false
@@ -75,6 +92,8 @@ export function GoogleAnalytics() {
       setScriptLoaded(false);
       return;
     }
+
+    initializeGtagQueue();
 
     const storedPreferences = readConsentPreferences();
     window.vamAnalyticsConsentGranted = storedPreferences.analytics;
@@ -129,6 +148,9 @@ export function GoogleAnalytics() {
       document
         .querySelectorAll<HTMLScriptElement>('script[data-vam-ga="true"]')
         .forEach((script) => script.remove());
+      window.gtag = undefined;
+      window.dataLayer = [];
+      lastPageView.current = "";
     };
   }, [loadGaScript, publicRoute]);
 
