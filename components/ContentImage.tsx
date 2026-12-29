@@ -63,11 +63,11 @@ export function ContentImage({
     <div
       ref={imageRef}
       className={`relative overflow-hidden ${className}`}
-      style={frame ? { ...style, backgroundImage: "none" } : { ...style, backgroundImage: src ? `url(${src})` : undefined }}
+      style={style}
       role={src ? "img" : undefined}
       aria-label={src ? alt : undefined}
     >
-      {src && frame && (
+      {src && (
         <ImageFrame
           src={src}
           alt=""

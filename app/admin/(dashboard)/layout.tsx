@@ -9,6 +9,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/admin/login");
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (profileError) {
+    console.error("Failed to verify administrator role:", profileError.message);
+    redirect("/admin/login?error=permission");
+  }
+  if (profile?.role !== "admin") redirect("/admin/login?error=permission");
   const { count, error: inquiryError } = await supabase
     .from("inquiries")
     .select("id", { count: "exact", head: true })

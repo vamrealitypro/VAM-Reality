@@ -13,10 +13,22 @@ import {
   resetAdminLoginAttempt
 } from "@/lib/admin-login-rate-limit";
 
-async function requireUser() {
+async function requireAdmin() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user }
+  } = await supabase.auth.getUser();
   if (!user) redirect("/admin/login");
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (error) {
+    console.error("Failed to verify administrator role:", error.message);
+    redirect("/admin/login?error=permission");
+  }
+  if (profile?.role !== "admin") redirect("/admin/login?error=permission");
   return supabase;
 }
 
@@ -42,7 +54,7 @@ export async function signOut() {
 }
 
 export async function setUserRole(formData: FormData) {
-  const supabase = await requireUser();
+  const supabase = await requireAdmin();
   const userId = String(formData.get("user_id") ?? "").trim();
   const role = String(formData.get("role") ?? "").trim();
 
@@ -73,7 +85,7 @@ export async function setUserRole(formData: FormData) {
 }
 
 export async function saveProject(formData: FormData) {
-  const supabase = await requireUser();
+  const supabase = await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "draft");
   const galleryUrls = String(formData.get("gallery_urls") ?? "")
@@ -134,7 +146,7 @@ export async function saveProjectImageFrames(
   galleryUrls: string[],
   submittedFrames: unknown
 ): Promise<{ error?: string }> {
-  const supabase = await requireUser();
+  const supabase = await requireAdmin();
   if (
     typeof projectId !== "string" ||
     !projectId ||
@@ -178,7 +190,7 @@ export async function saveProjectImageFrames(
 }
 
 export async function deleteProject(formData: FormData) {
-  const supabase = await requireUser();
+  const supabase = await requireAdmin();
   const id = String(formData.get("id") ?? "");
   if (!id) redirect("/admin/projects?error=delete");
   const { data, error } = await supabase.from("projects").delete().eq("id", id).select("id").maybeSingle();
@@ -193,7 +205,7 @@ export async function deleteProject(formData: FormData) {
 }
 
 export async function updateInquiry(formData: FormData) {
-  const supabase = await requireUser();
+  const supabase = await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "");
   const allowedStatuses = new Set(["new", "read", "contacted", "closed"]);
@@ -213,7 +225,7 @@ export async function updateInquiry(formData: FormData) {
 }
 
 export async function deleteInquiry(formData: FormData) {
-  const supabase = await requireUser();
+  const supabase = await requireAdmin();
   const id = String(formData.get("id") ?? "").trim();
   if (!id) redirect("/admin/inquiries?error=delete");
 
@@ -234,7 +246,7 @@ export async function deleteInquiry(formData: FormData) {
 }
 
 export async function saveService(formData: FormData) {
-  const supabase = await requireUser();
+  const supabase = await requireAdmin();
   const id = String(formData.get("id") ?? "");
   let submittedFrame: unknown;
   try {
@@ -272,7 +284,7 @@ export async function saveService(formData: FormData) {
 }
 
 export async function deleteService(formData: FormData) {
-  const supabase = await requireUser();
+  const supabase = await requireAdmin();
   const id = String(formData.get("id") ?? "");
   if (!id) redirect("/admin/services?error=delete");
   const { data, error } = await supabase.from("services").delete().eq("id", id).select("id").maybeSingle();
@@ -287,7 +299,7 @@ export async function deleteService(formData: FormData) {
 }
 
 export async function saveSettings(formData: FormData) {
-  const supabase = await requireUser();
+  const supabase = await requireAdmin();
   const parseJson = (value: FormDataEntryValue | null, field: string) => {
     const raw = String(value ?? "");
     if (!raw.trim()) redirect(`/admin/settings?error=json&field=${encodeURIComponent(field)}`);
