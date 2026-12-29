@@ -1,4 +1,5 @@
 export type AnalyticsEventName =
+  | "page_view"
   | "generate_lead"
   | "contact_click"
   | "whatsapp_click"
@@ -20,6 +21,7 @@ declare global {
     gtag?: (...args: unknown[]) => void;
     vamSetAnalyticsConsent?: (granted: boolean) => void;
     vamAnalyticsConsentGranted?: boolean;
+    [key: `ga-disable-${string}`]: boolean;
   }
 }
 

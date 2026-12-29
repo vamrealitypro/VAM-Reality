@@ -249,7 +249,7 @@ export function MediaLibrary() {
                   <p title={item.path}>{item.path.split("/").pop()}</p>
                   <label><span>Image description</span><input defaultValue={item.alt_text} onBlur={(event) => void saveAltText(item, event.currentTarget.value)} /></label>
                   <div className="admin-media-card-footer">
-                    <span>{Math.ceil(item.size_bytes / 1024).toLocaleString()} KB</span>
+                    <span>{Math.ceil(item.size_bytes / 1024).toLocaleString("en-US")} KB</span>
                     <button type="button" disabled={removingId === item.id} onClick={() => void remove(item)}>{removingId === item.id ? "Deleting…" : "Delete"}</button>
                   </div>
                 </div>

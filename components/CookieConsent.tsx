@@ -65,10 +65,12 @@ export function CookieConsent() {
   }, [preferencesVisible]);
 
   function saveChoice(analytics: boolean) {
+    const wasGranted = readConsentPreferences().analytics;
     setAnalyticsEnabled(analytics);
     setAnalyticsConsent(analytics);
     setBannerVisible(false);
     setPreferencesVisible(false);
+    if (wasGranted && !analytics) window.location.reload();
   }
 
   if (!publicRoute || !ready) return null;

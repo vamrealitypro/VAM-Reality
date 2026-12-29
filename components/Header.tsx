@@ -68,6 +68,8 @@ export function Header({ navigationLabels }: { navigationLabels?: Record<string,
           <img
             src="/assets/vam-logo-black.svg"
             alt="VAM"
+            width={1302}
+            height={609}
             className="site-header-logo-image"
           />
         </Link>

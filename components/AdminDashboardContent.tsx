@@ -271,7 +271,7 @@ export function AdminDashboardContent({ projects, inquiryCount, inquiryDates, as
                 <div className="admin-metric-icon"><Icon name={metric.icon} /></div>
                 <div>
                   <div className="admin-metric-label">{metric.label}</div>
-                  <div className="admin-metric-value-row"><strong className="admin-metric-value">{metric.value.toLocaleString()}</strong></div>
+                  <div className="admin-metric-value-row"><strong className="admin-metric-value">{metric.value.toLocaleString("en-US")}</strong></div>
                 </div>
               </article>
             ))}
@@ -301,7 +301,7 @@ export function AdminDashboardContent({ projects, inquiryCount, inquiryDates, as
                     <tr><td className="admin-projects-empty-cell" colSpan={5}>No projects yet. Add a project to see it here.</td></tr>
                   ) : recent.map((project) => (
                     <tr key={project.id}>
-                      <td><div className="admin-project-name" title={`Client: ${project.client || "Not provided"}. Updated: ${project.updated_at ? new Date(project.updated_at).toLocaleDateString("en-US") : "Date not available"}`}><img className="admin-project-thumb" src={project.cover_url} alt="" /><span>{project.title}</span></div></td>
+                      <td><div className="admin-project-name" title={`Client: ${project.client || "Not provided"}. Updated: ${project.updated_at ? new Date(project.updated_at).toLocaleDateString("en-US", { timeZone: "UTC" }) : "Date not available"}`}><img className="admin-project-thumb" src={project.cover_url} alt="" /><span>{project.title}</span></div></td>
                       <td>{project.category || "Not set"}</td>
                       <td>{project.year || "Not set"}</td>
                       <td><span className={`admin-status ${project.status === "published" ? "published" : "draft"}`}>{project.status === "published" ? "Published" : "Draft"}</span></td>

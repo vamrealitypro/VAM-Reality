@@ -11,15 +11,23 @@ type SocialLink = {
   platform: SocialPlatform;
 };
 
-function getSocialUrl(socialLinks: unknown, key: string): string | null {
+const socialHosts: Record<SocialPlatform, readonly string[]> = {
+  instagram: ["instagram.com", "www.instagram.com"],
+  linkedin: ["linkedin.com", "www.linkedin.com"],
+  x: ["x.com", "www.x.com", "twitter.com", "www.twitter.com"]
+};
+
+function getSocialUrl(socialLinks: unknown, platform: SocialPlatform): string | null {
   if (!socialLinks || typeof socialLinks !== "object") return null;
 
-  const value = Reflect.get(socialLinks, key);
+  const value = Reflect.get(socialLinks, platform);
   if (typeof value !== "string" || !value.trim()) return null;
 
   try {
     const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+    return url.protocol === "https:" && socialHosts[platform].includes(url.hostname)
+      ? url.href
+      : null;
   } catch {
     return null;
   }
@@ -57,7 +65,7 @@ export async function Footer() {
     { label: "Instagram", platform: "instagram", href: getSocialUrl(settings.social_links, "instagram") },
     { label: "LinkedIn", platform: "linkedin", href: getSocialUrl(settings.social_links, "linkedin") },
     { label: "X", platform: "x", href: getSocialUrl(settings.social_links, "x") }
-  ] satisfies Array<Omit<SocialLink, "href"> & { href: string | null }>;
+  ].filter((link): link is SocialLink => link.href !== null);
   const navigationLabels = settings.navigation_labels;
   const email = typeof settings.contact_email === "string" ? settings.contact_email.trim() : "";
   const phone = typeof settings.contact_phone === "string" ? settings.contact_phone.trim() : "";
@@ -71,12 +79,12 @@ export async function Footer() {
           <div className="site-footer-brand">
             <Link href="/" className="site-footer-logo" aria-label="VAM home">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/vam-logo-white.svg" alt="VAM" />
+              <img src="/assets/vam-logo-white.svg" alt="VAM" width={1302} height={609} />
             </Link>
             <p>Multimedia design &amp; execution studio.</p>
-            <nav className="site-footer-socials" aria-label="Social media">
-              {socialLinks.map((link) => (
-                link.href ? (
+            {socialLinks.length > 0 && (
+              <nav className="site-footer-socials" aria-label="Social media">
+                {socialLinks.map((link) => (
                   <a
                     key={link.platform}
                     href={link.href}
@@ -88,19 +96,9 @@ export async function Footer() {
                   >
                     <SocialIcon platform={link.platform} />
                   </a>
-                ) : (
-                  <span
-                    key={link.platform}
-                    className="site-footer-social-unconfigured"
-                    aria-label={`${link.label} profile URL not configured`}
-                    data-social={link.platform}
-                    data-tooltip={`${link.label} URL not set`}
-                  >
-                    <SocialIcon platform={link.platform} />
-                  </span>
-                )
-              ))}
-            </nav>
+                ))}
+              </nav>
+            )}
           </div>
 
           <nav className="site-footer-navigation" aria-label="Footer navigation">
