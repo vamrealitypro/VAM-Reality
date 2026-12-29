@@ -60,8 +60,8 @@ export default async function ContactPage() {
           id="contact-hero"
           eyebrow={settings.contact_eyebrow}
           fallbackEyebrow="GET IN TOUCH"
-          title={settings.contact_title}
-          fallbackTitle={["Let’s Create", "Together"]}
+          title={settings.contact_title.replace(/[‘’]/g, "'")}
+          fallbackTitle={["Let's Create", "Together"]}
           description={settings.contact_description}
           fallbackDescription="Have a project in mind? Share your vision with our team and let’s create an extraordinary experience together."
           buttonText=""

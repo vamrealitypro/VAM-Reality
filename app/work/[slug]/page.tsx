@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { ProjectNotFound } from "@/components/ProjectNotFound";
 import { ProjectMedia } from "@/components/ProjectMedia";
 import { JsonLd } from "@/components/JsonLd";
 import { getProjectBySlug } from "@/lib/projects";
@@ -21,10 +21,32 @@ type ProjectPageProps = {
   params: Promise<{ slug: string }>;
 };
 
+const missingProjectTitle = "Project Not Found | VAM Reality";
+const missingProjectDescription = "The requested portfolio project could not be found.";
+
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
-  if (!project) notFound();
+  if (!project) {
+    return {
+      title: { absolute: missingProjectTitle },
+      description: missingProjectDescription,
+      openGraph: {
+        type: "website",
+        url: `/work/${slug}`,
+        siteName: "VAM Reality",
+        title: missingProjectTitle,
+        description: missingProjectDescription,
+        images: []
+      },
+      twitter: {
+        card: "summary",
+        title: missingProjectTitle,
+        description: missingProjectDescription,
+        images: []
+      }
+    };
+  }
 
   const title = createProjectSeoTitle(project.title);
   const description = toSearchDescription(
@@ -69,7 +91,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug: encodedSlug } = await params;
   const slug = decodeURIComponent(encodedSlug);
   const project = await getProjectBySlug(slug);
-  if (!project) notFound();
+  if (!project) return <ProjectNotFound />;
 
   const category = project.display_category || project.category;
   const projectSeoTitle = createProjectSeoTitle(project.title);

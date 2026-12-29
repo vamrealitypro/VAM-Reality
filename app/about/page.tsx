@@ -89,7 +89,7 @@ export default async function AboutPage() {
         <section id="our-story" className="about-container about-story">
           <div className="about-story-copy">
             <p className="about-eyebrow"><span>OUR STORY</span></p>
-            <h2>{storyTitleLines.map((line) => <span key={line}>{line}</span>)}</h2>
+            <h2>{storyTitleLines.map((line, index) => <span key={line}>{line}{index < storyTitleLines.length - 1 ? " " : null}</span>)}</h2>
             <p className="about-story-intro">{storyIntroduction}</p>
             {storyDetails.length > 0 && (
               <details className="about-story-details">

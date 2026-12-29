@@ -8,7 +8,6 @@ import { JsonLd } from "@/components/JsonLd";
 import {
   organizationJsonLd,
   siteUrl,
-  socialImagePath,
   websiteJsonLd
 } from "@/lib/seo";
 import "./globals.css";
@@ -23,38 +22,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   applicationName: "VAM Reality",
   title: {
-    default: "VAM Reality | Multimedia Design and Production Studio",
+    default: "Page Not Found | VAM Reality",
     template: "%s | VAM Reality"
   },
-  description:
-    "VAM Reality creates immersive digital experiences through creative design, live event production, projection mapping and multimedia technology.",
-  robots: {
-    index: true,
-    follow: true
-  },
   manifest: "/manifest.webmanifest",
-  openGraph: {
-    type: "website",
-    url: "/",
-    siteName: "VAM Reality",
-    locale: "en_US",
-    title: "VAM Reality | Multimedia Design and Production Studio",
-    description:
-      "VAM Reality creates immersive digital experiences through creative design, live event production, projection mapping and multimedia technology.",
-    images: [
-      {
-        url: socialImagePath,
-        alt: "VAM Reality multimedia design and production studio"
-      }
-    ]
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "VAM Reality | Multimedia Design and Production Studio",
-    description:
-      "VAM Reality creates immersive digital experiences through creative design, live event production, projection mapping and multimedia technology.",
-    images: [socialImagePath]
-  },
   icons: {
     icon: [
       {

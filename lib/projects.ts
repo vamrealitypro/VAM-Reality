@@ -1,4 +1,5 @@
 import { createPublicClient } from "@/lib/supabase/public";
+import { getPublicProjectSlug, getStoredProjectSlug } from "@/lib/project-slugs";
 import type { Project } from "@/lib/types";
 
 async function loadPublishedProjects(featuredOnly: boolean): Promise<Project[]> {
@@ -19,7 +20,10 @@ async function loadPublishedProjects(featuredOnly: boolean): Promise<Project[]> 
     console.error("Failed to load public projects from Supabase:", error.message);
     throw new Error("Public projects could not be loaded.");
   }
-  return (data as Project[]) ?? [];
+  return ((data as Project[]) ?? []).map((project) => ({
+    ...project,
+    slug: getPublicProjectSlug(project.slug)
+  }));
 }
 
 export async function getPublishedProjects(): Promise<Project[]> {
@@ -40,15 +44,21 @@ export async function getProjectBySlug(slug: string): Promise<Project | undefine
   }
 
   const supabase = createPublicClient();
+  const storedSlug = getStoredProjectSlug(slug);
   const { data, error } = await supabase
     .from("projects")
     .select("*")
-    .eq("slug", slug)
+    .eq("slug", storedSlug)
     .eq("status", "published")
     .maybeSingle();
   if (error) {
     console.error(`Failed to load public project "${slug}" from Supabase:`, error.message);
     throw new Error("The requested project could not be loaded.");
   }
-  return (data as Project | null) ?? undefined;
+  if (!data) return undefined;
+  const project = data as Project;
+  return {
+    ...project,
+    slug: getPublicProjectSlug(project.slug)
+  };
 }

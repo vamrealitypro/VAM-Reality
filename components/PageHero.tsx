@@ -78,7 +78,7 @@ export function PageHero({
         <h1 id={`${id}-title`} className="page-hero__title" aria-label={accessibleTitle}>
           {titleLines.map((line, index) => (
             <span className="page-hero__title-line" key={`${index}-${line}`}>
-              {line}
+              {line}{index < titleLines.length - 1 ? " " : null}
             </span>
           ))}
         </h1>
